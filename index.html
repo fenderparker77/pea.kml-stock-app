@@ -20,9 +20,35 @@
   
   <style>
     /* 🌟 GLASSMORPHISM THEME (Warm PEA) */
-    body { background: linear-gradient(135deg, #f3e7e9 0%, #e3eeff 99%, #e3eeff 100%); background-attachment: fixed; font-family: 'Sarabun', sans-serif; padding-top: 20px; color: #333; }
+    body { background: linear-gradient(135deg, #f3e7e9 0%, #e3eeff 99%, #e3eeff 100%); background-attachment: fixed; font-family: 'Sarabun', sans-serif; padding-top: 20px; padding-bottom: 100px; color: #333; }
     .card, .modal-content { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 8px 32px 0 rgba(75, 44, 131, 0.1); border-radius: 16px; }
     
+    /* 🔐 ปุ่ม Admin Gate มุมขวาบน */
+    .admin-corner-btn {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 1060;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(75, 44, 131, 0.3);
+      color: #4B2C83;
+      border-radius: 30px;
+      padding: 5px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: all 0.25s ease;
+    }
+    .admin-corner-btn:hover { background: #4B2C83; color: #fff; }
+    .admin-corner-btn.is-admin {
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #00d2ff;
+      border-color: #00d2ff;
+      box-shadow: 0 0 12px rgba(0, 210, 255, 0.35);
+    }
+
     h3.text-primary { color: #4B2C83 !important; font-weight: 800; text-shadow: 1px 1px 2px rgba(0,0,0,0.05); }
     .badge.bg-info { background: linear-gradient(135deg, #6A4C9C, #4B2C83) !important; color: white !important; font-weight: 600; box-shadow: 0 4px 10px rgba(106, 76, 156, 0.3); }
     
@@ -43,22 +69,115 @@
     #hiddenTableForPdf, .mode-section { display: none; }
     .app-logo { width: 75px; height: 75px; object-fit: cover; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); border: 2px solid white; }
 
-    /* 🤖 J.A.R.V.I.S Floating Button */
-    .jarvis-fab { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #4B2C83, #6A4C9C); color: #fff; border: 2px solid #fff; box-shadow: 0 0 15px rgba(75, 44, 131, 0.5); font-size: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1050; transition: all 0.3s ease; }
-    .jarvis-fab:hover { transform: scale(1.1); box-shadow: 0 0 25px rgba(75, 44, 131, 0.8); }
-    .jarvis-fab.listening { animation: pulse-ring 1.5s infinite; background: linear-gradient(135deg, #e94057, #f27121); }
-    @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(233, 64, 87, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(233, 64, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(233, 64, 87, 0); } }
+    /* 🤖 J.A.R.V.I.S Smart Voice Floating Button (ซ่อนเป็นค่าเริ่มต้น จนกว่า Admin จะยืนยันตัวตน) */
+    .jarvis-fab {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #00d2ff;
+      border: 2px solid #00d2ff;
+      box-shadow: 0 0 15px rgba(0, 210, 255, 0.5);
+      font-size: 26px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1050;
+      transition: all 0.3s ease;
+      user-select: none;
+    }
+    .jarvis-fab:hover { transform: scale(1.08); box-shadow: 0 0 25px rgba(0, 210, 255, 0.85); }
+    .jarvis-fab.listening {
+      animation: pulse-ring 1.4s infinite;
+      border-color: #fff;
+      color: #fff;
+      background: linear-gradient(135deg, #8e0e00, #e94057);
+      box-shadow: 0 0 25px rgba(233, 64, 87, 0.85);
+    }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(233, 64, 87, 0.7); }
+      70% { box-shadow: 0 0 0 20px rgba(233, 64, 87, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(233, 64, 87, 0); }
+    }
+
+    /* 💬 กล่องข้อความสนทนาสดของ J.A.R.V.I.S */
+    .jarvis-subtitle-box {
+      position: fixed;
+      bottom: 102px;
+      right: 24px;
+      max-width: 345px;
+      background: rgba(15, 32, 39, 0.94);
+      color: #e0f7fa;
+      border: 1px solid #00d2ff;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+      z-index: 1055;
+      display: none;
+      backdrop-filter: blur(8px);
+    }
+
+    /* ปุ่มลัดคำสั่งอัจฉริยะ (แสดงเฉพาะ Admin) */
+    .voice-chip {
+      font-size: 0.78rem;
+      border-radius: 20px;
+      padding: 4px 12px;
+      background: rgba(75, 44, 131, 0.08);
+      color: #4B2C83;
+      border: 1px solid rgba(75, 44, 131, 0.25);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .voice-chip:hover { background: #4B2C83; color: #fff; }
   </style>
 </head>
 <body>
 
-<!-- ปุ่ม J.A.R.V.I.S -->
-<button id="jarvis-btn" class="jarvis-fab" onclick="toggleJarvis()" title="กดเพื่อสั่งการด้วยเสียง"><i class="bi bi-mic-fill"></i></button>
+<!-- 🔐 ปุ่มเข้าใช้งานโหมด Admin Smart Voice มุมขวาบน -->
+<button type="button" id="admin-toggle-btn" class="admin-corner-btn" onclick="handleAdminButtonClick()" title="เข้าสู่โหมด J.A.R.V.I.S Admin">
+  <i class="bi bi-shield-lock-fill me-1"></i> แอดมิน
+</button>
+
+<!-- 🤖 ปุ่ม J.A.R.V.I.S Smart Voice (แสดงเฉพาะ Admin) -->
+<button type="button" id="jarvis-btn" class="jarvis-fab" onclick="toggleJarvis()" title="J.A.R.V.I.S Smart Voice (กดเพื่อสั่งการด้วยเสียง)">
+  <i class="bi bi-mic-fill"></i>
+</button>
+
+<!-- 💬 กล่องแสดงคำพูดโต้ตอบสดของ J.A.R.V.I.S -->
+<div id="jarvis-subtitle" class="jarvis-subtitle-box"></div>
+
+<!-- 🔐 Modal ยืนยันตัวตน Admin Gate -->
+<div class="modal fade" id="adminLoginModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
+      <div class="modal-header bg-dark text-white" style="border-radius: 18px 18px 0 0;">
+        <h6 class="modal-title fw-bold"><i class="bi bi-shield-lock text-info me-2"></i>เปิดใช้งาน J.A.R.V.I.S</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <label class="form-label small text-muted fw-bold">กรุณาระบุรหัสผ่านผู้ดูแลระบบ:</label>
+        <input type="password" id="admin-password-input" class="form-control text-center fw-bold" placeholder="••••••••••••" onkeyup="if(event.key==='Enter') verifyAdminGate()">
+        <div id="admin-login-error" class="text-danger small text-center mt-2" style="display:none;">รหัสผ่านไม่ถูกต้องครับ</div>
+      </div>
+      <div class="modal-footer border-0 pt-0 px-4 pb-4">
+        <button type="button" class="btn btn-primary w-100 rounded-pill fw-bold" onclick="verifyAdminGate()">
+          <i class="bi bi-unlock-fill me-1"></i> ยืนยันสิทธิ์ Admin
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Modals ต่างๆ -->
 <div class="modal fade" id="historyModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header bg-secondary text-white"><h5 class="modal-title"><i class="bi bi-clock-history"></i> ประวัติ SLA</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="table-responsive"><table class="table table-sm table-striped"><thead><tr><th>ชื่อผู้ใช้ไฟ</th><th>PEA Meter</th><th>ครบกำหนด</th><th>สถานะล่าสุด</th></tr></thead><tbody id="historyNotifList"></tbody></table></div></div></div></div></div>
 
-<div class="modal fade" id="loginModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header text-white" style="background: linear-gradient(135deg, #4B2C83, #6A4C9C);"><h5 class="modal-title">เข้าสู่ระบบเบิก-จ่ายมิเตอร์</h5></div><div class="modal-body"><label class="form-label fw-bold text-secondary">กรุณาระบุชื่อผู้ใช้งาน (หรือรหัสพนักงาน)</label><input type="text" id="loginInput" class="form-control p-3" placeholder="พิมพ์ชื่อของคุณที่นี่..." required></div><div class="modal-footer border-0"><button type="button" id="btnLogin" class="btn btn-success w-100 p-2 fw-bold" onclick="saveLogin()">เข้าใช้งานระบบ</button></div></div></div></div>
+<div class="modal fade" id="loginModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header text-white" style="background: linear-gradient(135deg, #4B2C83, #6A4C9C);"><h5 class="modal-title">เข้าสู่ระบบเบิก-จ่ายมิเตอร์</h5></div><div class="modal-body"><label class="form-label fw-bold text-secondary">กรุณาระบุชื่อผู้ใช้งาน (หรือรหัสพนักงาน)</label><input type="text" id="loginInput" class="form-control p-3" placeholder="พิมพ์ชื่อของคุณที่นี่..." onkeyup="if(event.key==='Enter') saveLogin()" required></div><div class="modal-footer border-0"><button type="button" id="btnLogin" class="btn btn-success w-100 p-2 fw-bold" onclick="saveLogin()">เข้าใช้งานระบบ</button></div></div></div></div>
 
 <div class="modal fade" id="reqPhotoModal" tabindex="-1"><div class="modal-dialog modal-md modal-dialog-centered"><div class="modal-content border-0 shadow-lg"><div class="modal-header bg-warning text-dark"><h5 class="modal-title fw-bold"><i class="bi bi-image"></i> รูปภาพแนบจากการแจ้งเรื่อง</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4 text-center" id="reqPhotoBody"></div></div></div></div>
 
@@ -68,30 +187,37 @@
 
 <!-- ส่วนหลักของแอป -->
 <div class="container">
-  <div class="card p-4 mb-4"><div class="row align-items-center">
-    <div class="col-md-7 mb-3 mb-md-0">
-      <div class="d-flex align-items-center gap-3">
-        <img src="https://drive.google.com/thumbnail?id=1QiXoDcZKWOki7FwWDL9URk7Ya_rNmzrF&sz=w200" alt="Logo" class="app-logo">
-        <div>
-          <h3 class="text-primary m-0 mb-1">ระบบจัดการสต็อกมิเตอร์ PEA.KML.</h3>
-          <p class="text-muted m-0 small">
-              ผู้ใช้งาน: <span id="displayUserName" class="fw-bold text-success">กำลังตรวจสอบ...</span> 
-              <span id="roleBadge" class="badge bg-secondary ms-2"></span>
-              <button class="btn btn-sm btn-outline-danger ms-2 py-0 px-2 rounded-pill" onclick="logout()"><i class="bi bi-box-arrow-right"></i> ออก</button>
-          </p>
+  <div class="card p-4 mb-4">
+    <div class="row align-items-center">
+      <div class="col-md-7 mb-3 mb-md-0">
+        <div class="d-flex align-items-center gap-3">
+          <img src="https://drive.google.com/thumbnail?id=1QiXoDcZKWOki7FwWDL9URk7Ya_rNmzrF&sz=w200" alt="Logo" class="app-logo">
+          <div>
+            <h3 class="text-primary m-0 mb-1">ระบบจัดการสต็อกมิเตอร์ PEA.KML.</h3>
+            <p class="text-muted m-0 small">
+                ผู้ใช้งาน: <span id="displayUserName" class="fw-bold text-success">กำลังตรวจสอบ...</span> 
+                <span id="roleBadge" class="badge bg-secondary ms-2"></span>
+                <button class="btn btn-sm btn-outline-danger ms-2 py-0 px-2 rounded-pill" onclick="logout()"><i class="bi bi-box-arrow-right"></i> ออก</button>
+            </p>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-3 mt-3">
+          <span class="badge bg-info fs-6 text-white py-2 px-3 rounded-pill">มิเตอร์ 5(100)A. คงเหลือ: <span id="remainCountBadge">...</span></span>
+          <div class="dropdown d-flex gap-2">
+            <button class="btn btn-warning position-relative rounded-pill px-3" type="button" data-bs-toggle="dropdown"><i class="bi bi-bell-fill"></i><span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge" style="display:none;">0</span></button>
+            <ul class="dropdown-menu dropdown-menu-end p-2 shadow" id="notifList" style="width: 320px; max-height:400px; overflow-y:auto;"><li><span class="dropdown-item text-muted text-center">ไม่มีการแจ้งเตือน</span></li></ul>
+            <button class="btn btn-light rounded-pill border" type="button" data-bs-toggle="modal" data-bs-target="#historyModal"><i class="bi bi-clock-history"></i></button>
+          </div>
         </div>
       </div>
-      <div class="d-flex align-items-center gap-3 mt-3">
-        <span class="badge bg-info fs-6 text-white py-2 px-3 rounded-pill">มิเตอร์ 5(100)A. คงเหลือ: <span id="remainCountBadge">...</span></span>
-        <div class="dropdown d-flex gap-2">
-          <button class="btn btn-warning position-relative rounded-pill px-3" type="button" data-bs-toggle="dropdown"><i class="bi bi-bell-fill"></i><span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge" style="display:none;">0</span></button>
-          <ul class="dropdown-menu dropdown-menu-end p-2 shadow" id="notifList" style="width: 320px; max-height:400px; overflow-y:auto;"><li><span class="dropdown-item text-muted text-center">ไม่มีการแจ้งเตือน</span></li></ul>
-          <button class="btn btn-light rounded-pill border" type="button" data-bs-toggle="modal" data-bs-target="#historyModal"><i class="bi bi-clock-history"></i></button>
-        </div>
-      </div>
+      <div class="col-md-5 text-center"><h6 class="text-secondary fw-bold">สรุปสถานะงานผู้รับเหมา</h6><div class="chart-container"><canvas id="jobChart"></canvas></div></div>
     </div>
-    <div class="col-md-5 text-center"><h6 class="text-secondary fw-bold">สรุปสถานะงานผู้รับเหมา</h6><div class="chart-container"><canvas id="jobChart"></canvas></div></div>
-  </div></div>
+
+    <!-- 🧠 แผงคำสั่งอัจฉริยะ J.A.R.V.I.S (แสดงเฉพาะโหมด Admin) -->
+    <div id="admin-voice-chips-panel" class="mt-3 pt-3 border-top" style="display:none;">
+      <div class="d-flex align-items-center flex-wrap gap-2" id="admin-voice-chips-list"></div>
+    </div>
+  </div>
   
   <ul class="nav nav-tabs" id="myTab">
     <li class="nav-item" id="tab-borrow"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#borrow"><i class="bi bi-box-arrow-up-right"></i> เบิก-จ่าย</button></li>
@@ -176,7 +302,9 @@
   // =========================================================
   // 🌐 ส่วนเชื่อมต่อ API
   // =========================================================
-  const API_URL = "https://script.google.com/macros/s/AKfycbwKelX5qCNdBlFde3UQyQ1N_4ARCmTphBInfqs9hSjt9rD2GjZnwwaRr_YoKVNcNpgK/exec"; // ⚠️ วางลิงก์ /exec ที่นี่ ⚠️
+  const API_URL = "https://script.google.com/macros/s/AKfycbwKelX5qCNdBlFde3UQyQ1N_4ARCmTphBInfqs9hSjt9rD2GjZnwwaRr_YoKVNcNpgK/exec";
+  const ADMIN_SECRET = "fenderparker";
+  const ADMIN_GATE_SESSION_KEY = "pea_stock_jarvis_admin_unlocked";
 
   function callAPI(action, params, onSuccess, onFailure) {
      fetch(API_URL, {
@@ -192,8 +320,73 @@
   let myChart, currentUser = "", currentUserRole = "", currentPeaNumber = "";
   let globalHeaders = [], globalOptionsE = [], globalOptionsH = [];
   let completedMetersData = [], completedMetersHeaders = [], pendingMetersData = [], pendingMetersHeaders = [];
+  let isJarvisAdminEnabled = false;
 
   window.onerror = function(msg, url, line) { console.error(msg); };
+
+  // =========================================================
+  // 🔐 ระบบ Admin Gate (เปิด/ปิด J.A.R.V.I.S Smart Voice)
+  // =========================================================
+  function handleAdminButtonClick() {
+    if (isJarvisAdminEnabled) {
+      if (confirm("ต้องการปิดโหมด J.A.R.V.I.S Smart Voice ใช่หรือไม่?")) {
+        disableJarvisAdminMode();
+      }
+    } else {
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('admin-login-error').style.display = 'none';
+      const modalEl = document.getElementById('adminLoginModal');
+      const modal = new bootstrap.Modal(modalEl);
+      modal.show();
+      modalEl.addEventListener('shown.bs.modal', () => {
+        document.getElementById('admin-password-input').focus();
+      }, { once: true });
+    }
+  }
+
+  function verifyAdminGate() {
+    const val = document.getElementById('admin-password-input').value.trim();
+    if (val === ADMIN_SECRET) {
+      bootstrap.Modal.getInstance(document.getElementById('adminLoginModal')).hide();
+      sessionStorage.setItem(ADMIN_GATE_SESSION_KEY, 'true');
+      enableJarvisAdminMode(true);
+    } else {
+      document.getElementById('admin-login-error').style.display = 'block';
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('admin-password-input').focus();
+    }
+  }
+
+  function enableJarvisAdminMode(announceVoice = true) {
+    isJarvisAdminEnabled = true;
+    const btn = document.getElementById('admin-toggle-btn');
+    btn.classList.add('is-admin');
+    btn.innerHTML = '<i class="bi bi-cpu-fill me-1"></i> Admin (J.A.R.V.I.S)';
+
+    document.getElementById('jarvis-btn').style.display = 'flex';
+    document.getElementById('admin-voice-chips-panel').style.display = 'block';
+    jarvisStockBrain.renderFrequentChips();
+
+    if (announceVoice) {
+      jarvisStockBrain.unlockAudioEngine();
+      jarvisStockBrain.speak("ยืนยันตัวตนสำเร็จครับบอส เปิดใช้งานระบบอัจฉริยะ J.A.R.V.I.S สำหรับคลังมิเตอร์เรียบร้อยครับ", false);
+    }
+  }
+
+  function disableJarvisAdminMode() {
+    isJarvisAdminEnabled = false;
+    sessionStorage.removeItem(ADMIN_GATE_SESSION_KEY);
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    jarvisStockBrain.resetConversation();
+
+    const btn = document.getElementById('admin-toggle-btn');
+    btn.classList.remove('is-admin');
+    btn.innerHTML = '<i class="bi bi-shield-lock-fill me-1"></i> แอดมิน';
+
+    document.getElementById('jarvis-btn').style.display = 'none';
+    document.getElementById('jarvis-subtitle').style.display = 'none';
+    document.getElementById('admin-voice-chips-panel').style.display = 'none';
+  }
 
   async function compressImage(file, maxWidth, maxHeight, quality) {
       if (file.type === 'image/heic' || file.name.toLowerCase().endsWith('.heic')) throw new Error("ไม่รองรับภาพ HEIC ครับ");
@@ -205,16 +398,24 @@
       } catch (error) { throw new Error("บีบอัดรูปล้มเหลว: " + error.message); }
   }
 
-  function logout() { localStorage.removeItem("pea_meter_user"); localStorage.removeItem("pea_meter_role"); location.reload(); }
+  function logout() {
+    localStorage.removeItem("pea_meter_user");
+    localStorage.removeItem("pea_meter_role");
+    sessionStorage.removeItem(ADMIN_GATE_SESSION_KEY);
+    location.reload();
+  }
 
   function initApp() {
       const savedUser = localStorage.getItem("pea_meter_user");
       const savedRole = localStorage.getItem("pea_meter_role") || "USER"; 
-      if (!savedUser) { new bootstrap.Modal(document.getElementById('loginModal')).show(); } 
-      else { 
-          currentUser = savedUser; currentUserRole = savedRole;
+      if (!savedUser) {
+        new bootstrap.Modal(document.getElementById('loginModal')).show();
+      } else { 
+          currentUser = savedUser;
+          currentUserRole = savedRole; 
           document.getElementById("displayUserName").innerText = currentUser; 
-          applyRoleUI(); loadInitialDataSequential(); 
+          applyRoleUI();
+          loadInitialDataSequential(); 
       }
   }
 
@@ -222,14 +423,24 @@
 
   function applyRoleUI() {
       const badge = document.getElementById("roleBadge");
-      if (currentUserRole === "ADMIN") { badge.innerText = "Admin"; badge.className = "badge bg-danger ms-2"; document.getElementById("th-manage").style.display = "table-cell"; } 
-      else if (currentUserRole === "CONTRACTOR") {
+      if (currentUserRole === "ADMIN") {
+        badge.innerText = "Admin";
+        badge.className = "badge bg-danger ms-2";
+        document.getElementById("th-manage").style.display = "table-cell";
+        // เปิด J.A.R.V.I.S อัตโนมัติสำหรับ Admin
+        enableJarvisAdminMode(false);
+      } else if (currentUserRole === "CONTRACTOR") {
           badge.innerText = "ผู้รับเหมา"; badge.className = "badge bg-warning text-dark ms-2";
           document.getElementById("tab-borrow").style.display = "none"; document.getElementById("tab-search").style.display = "none"; document.getElementById("tab-export").style.display = "none"; document.getElementById("th-manage").style.display = "none";
           new bootstrap.Tab(document.querySelector('#tab-pending button')).show(); loadJobStatus(); 
       } else {
           badge.innerText = "ทั่วไป"; badge.className = "badge bg-primary ms-2";
           document.getElementById("tab-borrow").style.display = "block"; document.getElementById("tab-search").style.display = "block"; document.getElementById("tab-export").style.display = "block"; document.getElementById("th-manage").style.display = "none";
+      }
+
+      // ตรวจสอบหากเคยปลดล็อกด้วยรหัสผ่านใน Session นี้ไว้แล้ว
+      if (sessionStorage.getItem(ADMIN_GATE_SESSION_KEY) === 'true' && !isJarvisAdminEnabled) {
+        enableJarvisAdminMode(false);
       }
   }
 
@@ -240,7 +451,7 @@
     callAPI("checkUserLogin", {username: input}, function(res) {
         if (res.success) {
             localStorage.setItem("pea_meter_user", input); localStorage.setItem("pea_meter_role", res.role); 
-            currentUser = input; currentUserRole = res.role; document.getElementById("displayUserName").innerText = currentUser;
+            currentUser = input; currentUserRole = res.role; document.getElementById("displayUserName").innerText = currentUser; 
             bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide(); applyRoleUI(); loadInitialDataSequential();
         } else { alert("❌ " + res.message); btn.innerText = "เข้าใช้งานระบบ"; btn.disabled = false; }
     }, function(err) { alert("ข้อผิดพลาด: " + err.message); btn.innerText = "เข้าใช้งานระบบ"; btn.disabled = false; });
@@ -263,8 +474,8 @@
       const bEl = document.getElementById("borrowLoader"); bEl.style.display = "block"; document.getElementById("loadingText").innerText = "ดึงข้อมูลโครงสร้าง (1/4)...";
       callAPI("getInitialData", {}, function(d) {
           globalHeaders = d.headers || []; globalOptionsE = d.optionsE || []; globalOptionsH = d.optionsH || [];
-          document.getElementById("dl_optH").innerHTML = globalOptionsH.map(o => '<option value="' + String(o).replace(/"/g, '"') + '">').join("");
-          document.getElementById("dl_optE").innerHTML = globalOptionsE.map(o => '<option value="' + String(o).replace(/"/g, '"') + '">').join("");
+          document.getElementById("dl_optH").innerHTML = globalOptionsH.map(o => '<option value="' + String(o).replace(/"/g, '&quot;') + '">').join("");
+          document.getElementById("dl_optE").innerHTML = globalOptionsE.map(o => '<option value="' + String(o).replace(/"/g, '&quot;') + '">').join("");
           
           if(d.targetRow !== -1) {
               document.getElementById("targetPeaDisplay").innerText = d.targetPea; currentPeaNumber = d.targetPea; 
@@ -282,7 +493,11 @@
       document.getElementById("loadingText").innerText = "โหลดข้อมูลแจ้งเตือน (2/4)...";
       callAPI("getDashboardData", {}, function(d) {
           document.getElementById("remainCountBadge").innerText = d.remainCount;
-          if(d.notifications.length > 0){ document.getElementById("notifBadge").style.display="block"; document.getElementById("notifBadge").innerText=d.notifications.length; } 
+          if(d.notifications.length > 0){
+            document.getElementById("notifBadge").style.display="block";
+            document.getElementById("notifBadge").innerText=d.notifications.length;
+            document.getElementById("notifList").innerHTML = d.notifications.map(n => `<li class="border-bottom py-1"><div class="dropdown-item small"><strong>${n.name}</strong> (PEA: ${n.pea})<br><span class="${n.isOverdue ? 'text-danger fw-bold' : 'text-warning'}">ครบกำหนด: ${n.dueDateStr}</span></div></li>`).join("");
+          } 
           document.getElementById("historyNotifList").innerHTML = d.history.length > 0 ? d.history.map(n => '<tr><td>'+n.name+'</td><td>'+n.pea+'</td><td>'+n.dueDateStr+'</td><td class="fw-bold '+(n.statusText === "ส่งงานแล้ว" ? "text-success" : "text-danger")+'">'+n.statusText+'</td></tr>').join("") : '<tr><td colspan="4" class="text-center text-muted">ไม่มีประวัติ</td></tr>';
           loadJobStatusForChartSequential();
       }, function(err) { loadJobStatusForChartSequential(); });
@@ -291,7 +506,15 @@
   function loadJobStatusForChartSequential() {
       document.getElementById("loadingText").innerText = "เตรียมข้อมูลกราฟ (3/4)...";
       callAPI("getJobStatusMeters", {}, function(r) {
-          if(r.success) drawPieChart(r.completed.length, r.pending.length); document.getElementById("loadingText").innerText = "พร้อมใช้งาน! (4/4)..."; loadCustomerNamesSequential();
+          if(r.success) {
+            completedMetersHeaders = r.compHeaders;
+            completedMetersData = r.completed;
+            pendingMetersHeaders = r.pendHeaders;
+            pendingMetersData = r.pending;
+            drawPieChart(r.completed.length, r.pending.length);
+          }
+          document.getElementById("loadingText").innerText = "พร้อมใช้งาน! (4/4)...";
+          loadCustomerNamesSequential();
       }, function(err) { document.getElementById("loadingText").innerText = "พร้อมใช้งาน! (4/4)..."; loadCustomerNamesSequential(); });
   }
 
@@ -301,12 +524,12 @@
      let html = "";
      for(let i = 0; i < headers.length; i++) {
         let isReq = (i === 0) ? "required" : ""; let reqMark = (i === 0) ? '<span class="text-danger"> *</span>' : "";
-        let rawVal = (values[i] !== undefined && values[i] !== null) ? String(values[i]) : ""; let escapedVal = rawVal.replace(/"/g, '"'); let input = "";
+        let rawVal = (values[i] !== undefined && values[i] !== null) ? String(values[i]) : ""; let escapedVal = rawVal.replace(/"/g, '&quot;'); let input = "";
         
         if (i === 2) { 
           let checkHtml = ""; let otherArray = rawVal.split(",").map(s=>s.trim()).filter(String); 
-          if(optE) { optE.forEach(o => { let strO = String(o); let isChecked = otherArray.includes(strO) ? "checked" : ""; checkHtml += '<div class="form-check"><input class="form-check-input chk-act-' + prefix + '" type="checkbox" value="' + strO.replace(/"/g, '"') + '" ' + isChecked + '><label class="form-check-label">' + strO + '</label></div>'; otherArray = otherArray.filter(a => a !== strO); }); }
-          input = '<div class="border p-3 rounded" style="background:rgba(255,255,255,0.6);">' + checkHtml + '<div class="mt-2"><input type="text" id="' + prefix + i + '_other" class="form-control form-control-sm border-info" placeholder="➕ ช้อยอื่นๆ ระบุเอง..." value="' + otherArray.join(", ").replace(/"/g, '"') + '"></div></div>';
+          if(optE) { optE.forEach(o => { let strO = String(o); let isChecked = otherArray.includes(strO) ? "checked" : ""; checkHtml += '<div class="form-check"><input class="form-check-input chk-act-' + prefix + '" type="checkbox" value="' + strO.replace(/"/g, '&quot;') + '" ' + isChecked + '><label class="form-check-label">' + strO + '</label></div>'; otherArray = otherArray.filter(a => a !== strO); }); }
+          input = '<div class="border p-3 rounded" style="background:rgba(255,255,255,0.6);">' + checkHtml + '<div class="mt-2"><input type="text" id="' + prefix + i + '_other" class="form-control form-control-sm border-info" placeholder="➕ ช้อยอื่นๆ ระบุเอง..." value="' + otherArray.join(", ").replace(/"/g, '&quot;') + '"></div></div>';
         } else if (i === 5) { input = '<input type="text" id="' + prefix + i + '" class="form-control p-2" list="dl_optH" value="' + escapedVal + '" placeholder="เลือก..." ' + isReq + ' autocomplete="off">';
         } else if (i === 6 || headers[i].includes('ภาพ')) { input = (rawVal ? '<div class="mb-1"><a href="'+rawVal+'" target="_blank" class="badge bg-info text-decoration-none">มีรูปภาพแล้ว (กดดู)</a></div>' : "") + '<input type="file" id="' + prefix + i + '" class="form-control p-2" accept="image/*">' + (rawVal ? '<input type="hidden" id="' + prefix + i + '_old" value="' + escapedVal + '">' : "");
         } else { input = '<input type="text" id="' + prefix + i + '" class="form-control p-2" value="' + escapedVal + '" ' + isReq + '>'; }
@@ -380,9 +603,6 @@
     const rows = table.getElementsByTagName("tr"); for (let i = 1; i < rows.length; i++) { rows[i].style.display = rows[i].innerText.toLowerCase().indexOf(filter) > -1 ? "" : "none"; }
   }
 
-  // =========================================================
-  // 📊 Render Logic: ตารางและเดือน 
-  // =========================================================
   function extractMonthYear(dStr) {
       if(!dStr) return "Unknown"; 
       let p = dStr.toString().trim().split(" ")[0].split(/[-/]/); 
@@ -422,7 +642,7 @@
       let kw = document.getElementById("searchCompleted").value; if (kw) filterTable('tableCompleted', kw);
   }
 
-  function loadJobStatus() {
+  function loadJobStatus(afterLoadCallback) {
       document.getElementById("completedLoader").style.display="block"; document.getElementById("pendingLoader").style.display="block";
       document.getElementById("completedResult").innerHTML = ''; document.getElementById("pendingResult").innerHTML = '';
       callAPI("getJobStatusMeters", {}, function(r) {
@@ -436,13 +656,14 @@
               phtml += pendingMetersData.map(row => '<tr>' + row.map(c => '<td>'+c+'</td>').join("") + '</tr>').join(""); phtml += '</tbody></table></div>';
               document.getElementById("pendingResult").innerHTML = phtml;
           } else { document.getElementById("pendingResult").innerHTML = '<div class="alert alert-success fw-bold"><i class="bi bi-check-circle"></i> ไม่มีงานค้างในระบบครับบอส</div>'; }
+          if (typeof afterLoadCallback === 'function') afterLoadCallback();
       });
   }
 
   // =========================================================
   // ⚡ ระบบรับแจ้งค่าไฟแพง (Elec logic)
   // =========================================================
-  function loadElecData() {
+  function loadElecData(afterLoadCallback) {
       document.getElementById("elecLoader").style.display = "block";
       callAPI("getElecReports", {}, function(res) { 
           document.getElementById("elecLoader").style.display = "none"; let html = "";
@@ -455,7 +676,7 @@
                   } else { statusHtml = '<span class="badge bg-success shadow-sm" style="cursor:pointer;" onclick="viewInspectDetails(\'' + encodeURIComponent(JSON.stringify(item)) + '\')"><i class="bi bi-check-circle"></i> ตรวจสอบแล้ว (คลิกดู)</span>'; }
                   
                   let manageTdHtml = '<td class="text-center">-</td>';
-                  if (currentUserRole === "ADMIN") {
+                  if (currentUserRole === "ADMIN" || isJarvisAdminEnabled) {
                       let btnStatus = item.status === 'รอตรวจสอบ' ? 'btn-outline-danger' : 'btn-outline-secondary'; let btnText = item.status === 'รอตรวจสอบ' ? '🔎 ตรวจสอบ' : '✏️ แก้ไขผล';
                       let btnHtml = '<button class="btn btn-sm ' + btnStatus + ' fw-bold" onclick="openInspectModal(\'' + encodeURIComponent(JSON.stringify(item)) + '\')">' + btnText + '</button>';
                       if (item.status === "ตรวจสอบแล้ว") btnHtml += ' <button class="btn btn-sm btn-danger ms-1" onclick="confirmDeleteElec(' + item.rowIndex + ')" title="ลบรายการ"><i class="bi bi-trash"></i></button>';
@@ -463,8 +684,9 @@
                   }
                   return '<tr><td>' + item.date.split(" ")[0] + '</td><td class="fw-bold">' + item.pea + '</td><td>' + item.custName + '</td><td>' + (item.phone ? item.phone.toString().replace("'", "") : "") + '</td><td class="text-danger fw-bold">' + item.units + '</td><td>' + statusHtml + '</td>' + manageTdHtml + '</tr>'; 
               }).join("");
-          } else { let colSpan = currentUserRole === "ADMIN" ? 7 : 6; html = '<tr><td colspan="' + colSpan + '" class="text-center text-muted">ยังไม่มีรายการรับแจ้งครับ</td></tr>'; }
+          } else { let colSpan = (currentUserRole === "ADMIN" || isJarvisAdminEnabled) ? 7 : 6; html = '<tr><td colspan="' + colSpan + '" class="text-center text-muted">ยังไม่มีรายการรับแจ้งครับ</td></tr>'; }
           document.getElementById("elecTableBody").innerHTML = html;
+          if (typeof afterLoadCallback === 'function') afterLoadCallback();
       });
   }
 
@@ -486,7 +708,7 @@
   function confirmDeleteElec(rowIndex) {
       if(confirm("⚠️ ลบรายการแจ้งไฟแพงนี้ใช่หรือไม่?\n(ลบแล้วกู้คืนไม่ได้)")) {
           document.getElementById("elecLoader").style.display = "block";
-          callAPI("deleteElecReport", {rowIndex: rowIndex, userRole: currentUserRole}, function(res){ alert(res.message); if(res.success) loadElecData(); else document.getElementById("elecLoader").style.display = "none"; }, function(err){ alert("ข้อผิดพลาด: " + err.message); document.getElementById("elecLoader").style.display = "none"; });
+          callAPI("deleteElecReport", {rowIndex: rowIndex, userRole: isJarvisAdminEnabled ? "ADMIN" : currentUserRole}, function(res){ alert(res.message); if(res.success) loadElecData(); else document.getElementById("elecLoader").style.display = "none"; }, function(err){ alert("ข้อผิดพลาด: " + err.message); document.getElementById("elecLoader").style.display = "none"; });
       }
   }
 
@@ -542,12 +764,21 @@
 
   function executeGlobalSearch(kw) {
      if(pendingMetersData.some(r => (r[1]||"").toString().toLowerCase().includes(kw) || (r[2]||"").toString().toLowerCase().includes(kw))) {
-         new bootstrap.Tab(document.querySelector('[data-bs-target="#pending"]')).show(); loadJobStatus(); document.getElementById("searchPending").value = kw; filterTable('tablePending', kw); return;
+         new bootstrap.Tab(document.querySelector('[data-bs-target="#pending"]')).show();
+         loadJobStatus(() => { document.getElementById("searchPending").value = kw; filterTable('tablePending', kw); });
+         return;
      }
      let fMonthRow = completedMetersData.find(r => (r[3]||"").toString().toLowerCase().includes(kw) || (r[2]||"").toString().toLowerCase().includes(kw));
      if(fMonthRow) { 
          let m = extractMonthYear(fMonthRow[1] !== "-" && fMonthRow[1] !== "ดึงจากแอปเปลี่ยนมิเตอร์" ? fMonthRow[1] : fMonthRow[0]); 
-         new bootstrap.Tab(document.querySelector('[data-bs-target="#completed"]')).show(); populateMonthSelector(); document.getElementById("monthSelector").value = m; renderCompletedTable(); document.getElementById("searchCompleted").value = kw; filterTable('tableCompleted', kw); return; 
+         new bootstrap.Tab(document.querySelector('[data-bs-target="#completed"]')).show();
+         loadJobStatus(() => {
+           document.getElementById("monthSelector").value = m;
+           renderCompletedTable();
+           document.getElementById("searchCompleted").value = kw;
+           filterTable('tableCompleted', kw);
+         });
+         return; 
      }
      alert("ไม่พบข้อมูล '" + kw + "'");
   }
@@ -577,44 +808,535 @@
   }
 
   // =========================================================
-  // 🤖 ระบบสั่งการด้วยเสียง J.A.R.V.I.S สำหรับคลังสต็อก
+  // 🤖 J.A.R.V.I.S Smart Voice Brain v3.0 (เฉพาะทางคลังมิเตอร์ + ค่าไฟแพง)
   // =========================================================
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const recognition = SpeechRecognition ? new SpeechRecognition() : null;
-  
-  if(recognition) {
-    recognition.lang = 'th-TH'; recognition.interimResults = false; recognition.maxAlternatives = 1;
-    recognition.onstart = function() { document.getElementById('jarvis-btn').classList.add('listening'); window.speechSynthesis.cancel(); };
-    recognition.onresult = function(event) { processVoiceCommand(event.results[0][0].transcript); };
-    recognition.onerror = function(event) { document.getElementById('jarvis-btn').classList.remove('listening'); if (event.error === 'not-allowed') alert("⚠️ บอสต้องกด 'อนุญาต (Allow)' ไมค์ก่อนครับ"); };
-    recognition.onend = function() { document.getElementById('jarvis-btn').classList.remove('listening'); };
+  class JarvisStockVoiceBrain {
+    constructor() {
+      this.state = {
+        mode: 'IDLE',           // IDLE | AWAITING_ACTION | AWAITING_INTENT
+        pendingAction: null,    // 'OPEN_PENDING' | 'OPEN_COMPLETED' | 'OPEN_BORROW' | 'OPEN_ELEC_PENDING' | 'OPEN_SLA_MODAL' | 'OPEN_UPDATE_PEA'
+        targetParam: null
+      };
+      this.STORAGE_KEY = 'jarvis_pea_stock_memory_v1';
+      this.memory = this.loadMemory();
+      this.activeRecognition = null;
+      this.isListening = false;
+      this.subtitleTimer = null;
+      this.SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    }
+
+    loadMemory() {
+      try {
+        const saved = localStorage.getItem(this.STORAGE_KEY);
+        return saved ? JSON.parse(saved) : { frequentCommands: {} };
+      } catch (e) {
+        return { frequentCommands: {} };
+      }
+    }
+
+    saveCommandToMemory(cleanCmd) {
+      if (!cleanCmd || cleanCmd.length < 2) return;
+      this.memory.frequentCommands[cleanCmd] = (this.memory.frequentCommands[cleanCmd] || 0) + 1;
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.memory));
+      this.renderFrequentChips();
+    }
+
+    getTopCommands(limit = 3) {
+      return Object.entries(this.memory.frequentCommands)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, limit)
+        .map(e => e[0]);
+    }
+
+    renderFrequentChips() {
+      const container = document.getElementById('admin-voice-chips-list');
+      if (!container) return;
+
+      let html = `<span class="small fw-bold" style="color:#4B2C83;"><i class="bi bi-stars"></i> J.A.R.V.I.S ด่วน:</span>`;
+      html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.analyzeStockSummary()">📊 สรุปคลังมิเตอร์</button>`;
+      html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.analyzeSlaAlerts()">⏰ เช็กแจ้งเตือน SLA</button>`;
+      html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.analyzePendingByBorrower()">📦 ยอดค้างส่งรายคน</button>`;
+      html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.analyzeElecReports()">⚡ งานแจ้งไฟแพง</button>`;
+
+      this.getTopCommands(2).forEach(cmd => {
+        const safe = cmd.replace(/'/g, "\\'");
+        html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.searchInStockSystem('${safe}')">🕒 ${cmd}</button>`;
+      });
+      container.innerHTML = html;
+    }
+
+    unlockAudioEngine() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        const silent = new SpeechSynthesisUtterance('');
+        silent.volume = 0;
+        window.speechSynthesis.speak(silent);
+      } catch (e) {}
+    }
+
+    showSubtitle(speaker, htmlText, autoHideMs = 8500) {
+      if (!isJarvisAdminEnabled) return;
+      const box = document.getElementById('jarvis-subtitle');
+      if (!box) return;
+      clearTimeout(this.subtitleTimer);
+      box.innerHTML = `<div class="fw-bold text-info small mb-1">${speaker}</div><div>${htmlText}</div>`;
+      box.style.display = 'block';
+      if (autoHideMs > 0) {
+        this.subtitleTimer = setTimeout(() => { box.style.display = 'none'; }, autoHideMs);
+      }
+    }
+
+    toggleListening() {
+      if (!isJarvisAdminEnabled) return;
+      this.unlockAudioEngine();
+      if (this.isListening && this.activeRecognition) {
+        try { this.activeRecognition.stop(); } catch (e) {}
+        this.isListening = false;
+        document.getElementById('jarvis-btn')?.classList.remove('listening');
+        return;
+      }
+      this.startListening();
+    }
+
+    startListening() {
+      if (!isJarvisAdminEnabled) return;
+      if (!this.SpeechRecognitionClass) {
+        this.showSubtitle('⚠️ แจ้งเตือนระบบเสียง', 'เบราว์เซอร์นี้ไม่รองรับไมค์ในหน้าเว็บครับบอส แนะนำเปิดผ่าน Google Chrome หรือกดช่องค้นหาขวาบนแล้วใช้ไมค์บนแป้นพิมพ์ครับ', 9000);
+        document.getElementById('globalJobSearch')?.focus();
+        return;
+      }
+
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (this.activeRecognition) {
+        try { this.activeRecognition.abort(); } catch (e) {}
+        this.activeRecognition = null;
+      }
+
+      try {
+        const rec = new this.SpeechRecognitionClass();
+        rec.lang = 'th-TH';
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+
+        let finalTranscript = '';
+
+        rec.onstart = () => {
+          this.isListening = true;
+          document.getElementById('jarvis-btn')?.classList.add('listening');
+          this.showSubtitle('🎙️ J.A.R.V.I.S กำลังฟัง...', 'เชิญสั่งการเกี่ยวกับคลังมิเตอร์หรืองานแจ้งไฟแพงได้เลยครับบอส', 0);
+        };
+
+        rec.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += t;
+            else interim += t;
+          }
+          if (interim) {
+            this.showSubtitle('🎙️ กำลังฟัง...', `"${interim}..."`, 0);
+          }
+          if (finalTranscript.trim()) {
+            this.isListening = false;
+            document.getElementById('jarvis-btn')?.classList.remove('listening');
+            this.showSubtitle('🗣️ บอสสั่งว่า:', `"${finalTranscript.trim()}"`, 5000);
+            this.handleInput(finalTranscript.trim());
+          }
+        };
+
+        rec.onerror = (event) => {
+          this.isListening = false;
+          document.getElementById('jarvis-btn')?.classList.remove('listening');
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            this.showSubtitle('⚠️ สิทธิ์ไมโครโฟนถูกบล็อก', 'หากเปิดในแอป LINE หรือกรอบ Apps Script ให้กดปุ่มอนุญาตไมค์ หรือกดช่องค้นหาขวาบนแล้วใช้ไมค์บนแป้นพิมพ์มือถือแทนได้เลยครับบอส', 10000);
+            document.getElementById('globalJobSearch')?.focus();
+          } else if (event.error === 'no-speech' && this.state.mode !== 'IDLE') {
+            this.resetConversation();
+            this.speak("หากต้องการสั่งการเพิ่มเติม กดปุ่มไมค์ได้ตลอดครับบอส", false);
+          } else if (event.error !== 'aborted') {
+            document.getElementById('jarvis-subtitle').style.display = 'none';
+          }
+        };
+
+        rec.onend = () => {
+          this.isListening = false;
+          document.getElementById('jarvis-btn')?.classList.remove('listening');
+        };
+
+        this.activeRecognition = rec;
+        rec.start();
+      } catch (e) {
+        this.isListening = false;
+        document.getElementById('jarvis-btn')?.classList.remove('listening');
+        this.showSubtitle('⚠️ เปิดไมค์ไม่สำเร็จ', 'กดช่องค้นหาขวาบนแล้วใช้ปุ่มไมค์บนแป้นพิมพ์มือถือสั่งงานได้ทันทีครับบอส', 8000);
+      }
+    }
+
+    speak(htmlText, expectReply = false) {
+      if (!isJarvisAdminEnabled) return;
+      this.showSubtitle('🤖 J.A.R.V.I.S:', htmlText, expectReply ? 0 : 9000);
+
+      const temp = document.createElement('div');
+      temp.innerHTML = htmlText;
+      const plainText = (temp.textContent || temp.innerText || '').trim();
+
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(plainText);
+      msg.lang = 'th-TH';
+      msg.rate = 1.1;
+      msg.onend = () => {
+        if (expectReply && isJarvisAdminEnabled) {
+          setTimeout(() => this.startListening(), 400);
+        }
+      };
+      window.speechSynthesis.speak(msg);
+    }
+
+    resetConversation() {
+      this.state = { mode: 'IDLE', pendingAction: null, targetParam: null };
+    }
+
+    fetchBrainData(callback) {
+      this.showSubtitle('⚙️ J.A.R.V.I.S กำลังประมวลผล...', 'กำลังดึงข้อมูลจากคลังหลัก คลังผู้รับเหมา และแอปเปลี่ยนมิเตอร์...', 0);
+      callAPI('getJarvisStockBrainData', {}, (res) => {
+        if (!res || !res.success) {
+          this.speak('ไม่สามารถดึงข้อมูลคลังได้ในขณะนี้ครับบอส', false);
+          return;
+        }
+        completedMetersData = res.completed || [];
+        pendingMetersData = res.pending || [];
+        callback(res);
+      });
+    }
+
+    // =========================================================================
+    // 🧠 วิเคราะห์เจตนาและคำสั่งเสียงทั้ง 10 หมวดสำหรับแอป Stock Meter
+    // =========================================================================
+    handleInput(rawText) {
+      if (!isJarvisAdminEnabled) return;
+      const text = rawText.toLowerCase().trim();
+      const affirmative = /(ใช่|เอา|เปิด|แสดง|ตกลง|จัดไป|ได้เลย|ดู|ครับ|ค่ะ)/;
+
+      if (/(ยกเลิก|เริ่มใหม่|พอแค่นี้|ไม่ต้องแล้ว)/.test(text)) {
+        this.resetConversation();
+        this.speak("รับทราบครับบอส ยกเลิกคำสั่งเรียบร้อยครับ", false);
+        return;
+      }
+
+      // 1. จัดการคำตอบต่อเนื่อง (Follow-up)
+      if (this.state.mode === 'AWAITING_ACTION') {
+        if (affirmative.test(text)) {
+          const act = this.state.pendingAction;
+          const param = this.state.targetParam;
+          this.resetConversation();
+          this.executeFollowUpAction(act, param);
+        } else {
+          this.resetConversation();
+          this.speak("รับทราบครับบอส หากต้องการให้เปิดหน้าไหนบอกได้เลยครับ", false);
+        }
+        return;
+      }
+
+      if (this.state.mode === 'AWAITING_INTENT') {
+        this.resetConversation();
+        if (/(สรุป|คลัง|คงเหลือ)/.test(text)) { this.analyzeStockSummary(); return; }
+        if (/(sla|ครบกำหนด|เกินกำหนด|แจ้งเตือน)/i.test(text)) { this.analyzeSlaAlerts(); return; }
+        if (/(ค้าง|ผู้เบิก|ผู้รับเหมา)/.test(text)) { this.analyzePendingByBorrower(); return; }
+        if (/(ไฟแพง|ไฟรั่ว)/.test(text)) { this.analyzeElecReports(); return; }
+      }
+
+      // 2. คู่มือคำสั่งเสียง
+      if (/(ทำอะไรได้บ้าง|ช่วยด้วย|มีคำสั่งอะไรบ้าง|สั่งอะไรได้บ้าง)/.test(text)) {
+        this.state.mode = 'AWAITING_INTENT';
+        this.speak("บอสสามารถสั่งให้ผม <b>สรุปยอดคลังมิเตอร์</b>, <b>เช็กแจ้งเตือน SLA 4 วันทำการ</b>, <b>สรุปยอดมิเตอร์ค้างส่งรายคน</b>, <b>เทียบยอดส่งงานข้ามเดือน</b>, <b>เช็กงานแจ้งไฟแพง</b> หรือ <b>ค้นหาเลข PEA และชื่อลูกค้า</b> ได้เลยครับ อยากเริ่มเรื่องไหนก่อนดีครับ?", true);
+        return;
+      }
+
+      // 3. ส่งออกรายงาน Excel
+      if (/(export|เอ็กซ์เซล|ส่งออก|ดาวน์โหลดรายงาน)/i.test(text)) {
+        this.speak("กำลังเปิดหน้า Export รายงานให้ครับบอส", false);
+        new bootstrap.Tab(document.querySelector('[data-bs-target="#export"]')).show();
+        return;
+      }
+
+      // 4. เช็กมิเตอร์คิวถัดไป / เปิดหน้าเบิกมิเตอร์
+      if (/(คิวถัดไป|ลูกถัดไป|เปิดหน้าเบิก|เบิกมิเตอร์)/.test(text)) {
+        const nextPea = document.getElementById('targetPeaDisplay')?.innerText || 'กำลังโหลด';
+        this.state.mode = 'AWAITING_ACTION';
+        this.state.pendingAction = 'OPEN_BORROW';
+        this.speak(`มิเตอร์ 5 แอมป์ แบต N คิวถัดไปคือหมายเลข <b>${nextPea}</b> ครับบอส ต้องการเปิดหน้าแบบฟอร์มเบิกจ่ายเลยไหมครับ?`, true);
+        return;
+      }
+
+      // 5. เช็กแจ้งเตือน SLA / เกินกำหนด 4 วันทำการ
+      if (/(sla|ครบกำหนด|เกินกำหนด|แจ้งเตือน|เร่งด่วน)/i.test(text)) {
+        this.analyzeSlaAlerts();
+        return;
+      }
+
+      // 6. เช็กงานแจ้งไฟแพง / ไฟรั่ว
+      if (/(ไฟแพง|ค่าไฟ|ไฟรั่ว|รอตรวจสอบ)/.test(text)) {
+        this.analyzeElecReports();
+        return;
+      }
+
+      // 7. เทียบยอดส่งงานเดือนนี้กับเดือนที่แล้ว
+      if (/(ส่งงานแล้ว|เทียบเดือน|เดือนนี้|เดือนที่แล้ว)/.test(text) && /(กี่|ยอด|สรุป|เทียบ|ส่งงาน)/.test(text)) {
+        this.analyzeCompletedCrossMonth();
+        return;
+      }
+
+      // 8. เช็กยอดค้างส่ง / งานคงเหลือแยกตามผู้เบิก
+      if (/(ค้างส่ง|คงเหลือ|ใครเบิก|ผู้รับเหมา|ผรม)/.test(text) && /(กี่|มี|ยอด|สรุป|ใคร|บ้าง)/.test(text)) {
+        this.analyzePendingByBorrower();
+        return;
+      }
+
+      // 9. สรุปภาพรวมคลังมิเตอร์ & ยอด 5(100)A คงเหลือ
+      if (/(สรุป|ภาพรวม|สต็อก|คลัง|เหลือกี่ลูก|5 แอมป์|แบต n)/i.test(text)) {
+        this.analyzeStockSummary();
+        return;
+      }
+
+      // 10. ค้นหาเจาะจง (เลข PEA / ชื่อผู้ใช้ไฟ)
+      const cleaned = this.cleanText(text);
+      if (cleaned.length < 2) {
+        this.state.mode = 'AWAITING_INTENT';
+        this.speak(`ผมได้ยินว่า "${rawText}" ครับบอส ต้องการให้ <b>สรุปคลังมิเตอร์</b>, <b>เช็ก SLA</b>, <b>เช็กงานไฟแพง</b> หรือ <b>ค้นหาเลข PEA</b> ครับ?`, true);
+        return;
+      }
+
+      this.saveCommandToMemory(cleaned);
+      this.searchInStockSystem(cleaned);
+    }
+
+    // --- ฟังก์ชันวิเคราะห์เชิงลึกแต่ละหมวด ---
+
+    analyzeStockSummary() {
+      this.fetchBrainData((data) => {
+        const remain = data.remainCount;
+        const pendingCount = data.pending.length;
+        const compCount = data.completed.length;
+        const elecWait = data.elecReports.filter(e => e.status === 'รอตรวจสอบ').length;
+        const lowWarn = remain <= 10 ? ' (⚠️ สต็อกเริ่มเหลือน้อยแล้วครับ)' : '';
+
+        this.state.mode = 'AWAITING_ACTION';
+        this.state.pendingAction = 'OPEN_PENDING';
+        this.speak(
+          `สรุปภาพรวมคลังครับบอส มิเตอร์ 5 แอมป์ แบต N คงเหลือพร้อมเบิก <b>${remain} ลูก</b>${lowWarn} มีงานเบิกค้างส่ง <b>${pendingCount} ราย</b> ส่งงานแล้ว <b>${compCount} ราย</b> และมีงานแจ้งไฟแพงรอตรวจสอบ <b>${elecWait} ราย</b> ครับ ต้องการเปิดดูตารางงานคงเหลือเลยไหมครับ?`,
+          true
+        );
+      });
+    }
+
+    analyzeSlaAlerts() {
+      this.fetchBrainData((data) => {
+        const notifs = data.notifications || [];
+        if (notifs.length === 0) {
+          this.resetConversation();
+          this.speak("ยอดเยี่ยมครับบอส ตอนนี้ไม่มีงานติดตั้งใหม่หรือเพิ่มขนาดที่ใกล้ครบหรือเกินกำหนด SLA 4 วันทำการเลยครับ", false);
+          return;
+        }
+        const overdue = notifs.filter(n => n.isOverdue);
+        const first = notifs[0];
+        this.state.mode = 'AWAITING_ACTION';
+        this.state.pendingAction = 'OPEN_SLA_MODAL';
+        this.speak(
+          `พบแจ้งเตือน SLA จำนวน <b>${notifs.length} รายการ</b> ครับบอส (เกินกำหนดแล้ว ${overdue.length} ราย) รายการเร่งด่วนคือคุณ <b>${first.name}</b> PEA ${first.pea} ครบกำหนดวันที่ ${first.dueDateStr} ครับ ต้องการเปิดดูตารางประวัติ SLA เลยไหมครับ?`,
+          true
+        );
+      });
+    }
+
+    analyzePendingByBorrower() {
+      this.fetchBrainData((data) => {
+        const pend = data.pending || [];
+        if (pend.length === 0) {
+          this.resetConversation();
+          this.speak("ตอนนี้ไม่มีมิเตอร์เบิกค้างส่งในระบบเลยครับบอส", false);
+          return;
+        }
+        const byBorrower = {};
+        pend.forEach(r => {
+          const b = (r[7] || 'ไม่ระบุผู้เบิก').trim();
+          byBorrower[b] = (byBorrower[b] || 0) + 1;
+        });
+        const breakdown = Object.entries(byBorrower)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([name, cnt]) => `${name} ${cnt} ลูก`)
+          .join(', ');
+
+        this.state.mode = 'AWAITING_ACTION';
+        this.state.pendingAction = 'OPEN_PENDING';
+        this.speak(
+          `มีมิเตอร์เบิกค้างส่งทั้งหมด <b>${pend.length} ลูก</b> ครับบอส แบ่งตามผู้เบิกหลักๆ คือ <b>${breakdown}</b> ต้องการเปิดดูรายการงานคงเหลือทั้งหมดบนหน้าจอไหมครับ?`,
+          true
+        );
+      });
+    }
+
+    analyzeCompletedCrossMonth() {
+      this.fetchBrainData((data) => {
+        const comp = data.completed || [];
+        const syncedFromReplace = comp.filter(r => r[6] === 'จากแอปเปลี่ยนมิเตอร์').length;
+
+        const now = new Date();
+        const curCE = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const curBE = `${now.getFullYear() + 543}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const prevCE = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+        const prevBE = `${prevDate.getFullYear() + 543}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+
+        let thisCount = 0, lastCount = 0;
+        comp.forEach(row => {
+          const m = extractMonthYear((row[1] !== '-' && row[1] !== 'ดึงจากแอปเปลี่ยนมิเตอร์') ? row[1] : row[0]);
+          if (m === curCE || m === curBE) thisCount++;
+          else if (m === prevCE || m === prevBE) lastCount++;
+        });
+
+        this.state.mode = 'AWAITING_ACTION';
+        this.state.pendingAction = 'OPEN_COMPLETED';
+        this.speak(
+          `ยอดส่งงานสะสมทั้งหมด <b>${comp.length} รายการ</b> ครับบอส (ดึงข้อมูลปิดงานอัตโนมัติจากแอปเปลี่ยนมิเตอร์ ${syncedFromReplace} ราย) โดยเดือนนี้ส่งแล้ว <b>${thisCount} ราย</b> เทียบกับเดือนที่แล้ว <b>${lastCount} ราย</b> ครับ ต้องการเปิดดูตารางส่งงานแล้วเลยไหมครับ?`,
+          true
+        );
+      });
+    }
+
+    analyzeElecReports() {
+      this.fetchBrainData((data) => {
+        const list = data.elecReports || [];
+        const waiting = list.filter(e => e.status === 'รอตรวจสอบ');
+        const checked = list.filter(e => e.status === 'ตรวจสอบแล้ว');
+        const leaked = checked.filter(e => e.leak === 'พบไฟรั่วในระบบ');
+
+        this.state.mode = 'AWAITING_ACTION';
+        this.state.pendingAction = 'OPEN_ELEC_PENDING';
+        this.speak(
+          `งานรับแจ้งค่าไฟแพงมีทั้งหมด <b>${list.length} ราย</b> ครับบอส ยัง <b>รอตรวจสอบ ${waiting.length} ราย</b> และตรวจสอบแล้ว ${checked.length} ราย (พบไฟรั่ว ${leaked.length} ราย) ต้องการเปิดหน้าแจ้งไฟแพงและกรองเฉพาะรายการรอตรวจสอบเลยไหมครับ?`,
+          true
+        );
+      });
+    }
+
+    searchInStockSystem(keyword) {
+      const kw = keyword.toLowerCase();
+      this.fetchBrainData((data) => {
+        // 1. ค้นหาในงานคงเหลือ
+        const matchPend = data.pending.filter(r => (r[1] || '').toLowerCase().includes(kw) || (r[2] || '').toLowerCase().includes(kw) || (r[7] || '').toLowerCase().includes(kw));
+        if (matchPend.length > 0) {
+          new bootstrap.Tab(document.querySelector('[data-bs-target="#pending"]')).show();
+          loadJobStatus(() => {
+            document.getElementById('searchPending').value = keyword;
+            filterTable('tablePending', keyword);
+          });
+          if (matchPend.length === 1) {
+            const r = matchPend[0];
+            this.state.mode = 'AWAITING_ACTION';
+            this.state.pendingAction = 'OPEN_UPDATE_PEA';
+            this.state.targetParam = r[1];
+            this.speak(`พบในงานคงเหลือ 1 รายการครับบอส PEA <b>${r[1]}</b> คุณ${r[2]} ผู้เบิกคือ ${r[7] || '-'} ต้องการเปิดหน้าอัปเดต/ปิดงานสำหรับเลขนี้เลยไหมครับ?`, true);
+          } else {
+            this.resetConversation();
+            this.speak(`พบรายการที่ตรงกับ "${keyword}" ในตารางงานคงเหลือจำนวน <b>${matchPend.length} รายการ</b> แสดงบนหน้าจอเรียบร้อยครับบอส`, false);
+          }
+          return;
+        }
+
+        // 2. ค้นหาในงานส่งแล้ว
+        const matchComp = data.completed.filter(r => (r[3] || '').toLowerCase().includes(kw) || (r[2] || '').toLowerCase().includes(kw) || (r[7] || '').toLowerCase().includes(kw));
+        if (matchComp.length > 0) {
+          const first = matchComp[0];
+          const m = extractMonthYear((first[1] !== '-' && first[1] !== 'ดึงจากแอปเปลี่ยนมิเตอร์') ? first[1] : first[0]);
+          new bootstrap.Tab(document.querySelector('[data-bs-target="#completed"]')).show();
+          loadJobStatus(() => {
+            if (m !== 'Unknown') document.getElementById('monthSelector').value = m;
+            renderCompletedTable();
+            document.getElementById('searchCompleted').value = keyword;
+            filterTable('tableCompleted', keyword);
+          });
+          this.resetConversation();
+          this.speak(`พบในรายการส่งงานแล้วจำนวน <b>${matchComp.length} รายการ</b> ครับบอส สถานะล่าสุดคือ "${first[8]}" เปิดตารางให้ดูเรียบร้อยครับ`, false);
+          return;
+        }
+
+        // 3. ค้นหาในงานแจ้งไฟแพง
+        const matchElec = data.elecReports.filter(e => (e.pea || '').toLowerCase().includes(kw) || (e.custName || '').toLowerCase().includes(kw));
+        if (matchElec.length > 0) {
+          new bootstrap.Tab(document.querySelector('[data-bs-target="#elecTab"]')).show();
+          loadElecData(() => {
+            document.getElementById('searchElec').value = keyword;
+            filterTable('tableElec', keyword);
+          });
+          this.resetConversation();
+          this.speak(`พบข้อมูลในระบบแจ้งค่าไฟแพงจำนวน <b>${matchElec.length} รายการ</b> สถานะ "${matchElec[0].status}" เปิดตารางให้ตรวจสอบแล้วครับบอส`, false);
+          return;
+        }
+
+        this.resetConversation();
+        this.speak(`ไม่พบข้อมูล "${keyword}" ในคลังมิเตอร์ งานส่งแล้ว หรือรายการแจ้งไฟแพงเลยครับบอส`, false);
+      });
+    }
+
+    executeFollowUpAction(action, param) {
+      if (action === 'OPEN_PENDING') {
+        new bootstrap.Tab(document.querySelector('[data-bs-target="#pending"]')).show();
+        loadJobStatus();
+        this.speak("เปิดตารางงานคงเหลือเรียบร้อยครับบอส", false);
+      } else if (action === 'OPEN_COMPLETED') {
+        new bootstrap.Tab(document.querySelector('[data-bs-target="#completed"]')).show();
+        loadJobStatus();
+        this.speak("เปิดตารางรายการส่งงานแล้วเรียบร้อยครับบอส", false);
+      } else if (action === 'OPEN_BORROW') {
+        new bootstrap.Tab(document.querySelector('[data-bs-target="#borrow"]')).show();
+        document.getElementById('modeSelector').value = '1';
+        switchMode();
+        this.speak("เปิดหน้าแบบฟอร์มเบิกมิเตอร์คิวถัดไปเรียบร้อยครับบอส", false);
+      } else if (action === 'OPEN_SLA_MODAL') {
+        new bootstrap.Modal(document.getElementById('historyModal')).show();
+        this.speak("เปิดหน้าต่างประวัติ SLA เรียบร้อยครับบอส", false);
+      } else if (action === 'OPEN_ELEC_PENDING') {
+        new bootstrap.Tab(document.querySelector('[data-bs-target="#elecTab"]')).show();
+        loadElecData(() => {
+          document.getElementById('searchElec').value = 'รอตรวจสอบ';
+          filterTable('tableElec', 'รอตรวจสอบ');
+        });
+        this.speak("เปิดแท็บแจ้งไฟแพงและกรองเฉพาะรายการรอตรวจสอบเรียบร้อยครับบอส", false);
+      } else if (action === 'OPEN_UPDATE_PEA' && param) {
+        new bootstrap.Tab(document.querySelector('[data-bs-target="#borrow"]')).show();
+        document.getElementById('modeSelector').value = '32';
+        switchMode();
+        document.getElementById('m32_searchPea').value = param;
+        fetchUpdateData();
+        this.speak(`ดึงข้อมูล PEA ${param} เข้าหน้าอัปเดตและปิดงานเรียบร้อยครับบอส`, false);
+      }
+    }
+
+    cleanText(text) {
+      return text
+        .replace(/ช่วย|กรอง|หา|ค้นหา|ใบงาน|ข้อมูล|มิเตอร์|หมายเลข|เบอร์|ของ|ให้หน่อย|หน่อย|ครับ|ค่ะ|สิ/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
   }
 
+  const jarvisStockBrain = new JarvisStockVoiceBrain();
   function toggleJarvis() {
-    if(!recognition) { alert("เบราว์เซอร์ไม่รองรับ แนะนำใช้ Google Chrome ครับ"); return; }
-    document.getElementById('jarvis-btn').classList.add('listening'); try { recognition.start(); } catch(e) {}
+    if (!isJarvisAdminEnabled) return;
+    jarvisStockBrain.toggleListening();
   }
 
-  function speak(text) {
-    if('speechSynthesis' in window) { const msg = new SpeechSynthesisUtterance(text); msg.lang = 'th-TH'; msg.rate = 1.1; window.speechSynthesis.speak(msg); }
-  }
-
-  function processVoiceCommand(text) {
-    // กรองคำพูดที่ไม่จำเป็นออก เพื่อดึงแค่ Keyword
-    let keyword = text.replace(/ช่วย/g, '').replace(/กรอง/g, '').replace(/หา/g, '').replace(/ค้นหา/g, '').replace(/ใบงาน/g, '').replace(/ที่อยู่/g, '').replace(/เบอร์/g, '').replace(/มิเตอร์/g, '').replace(/ครับ/g, '').replace(/ค่ะ/g, '').trim();
-    if(keyword === "") keyword = text.trim();
-
-    // 1. นำคำสั่งเสียงไปใส่ในช่อง Global Search ด้านขวาบน (ตามที่บอสมาร์กไว้)
-    document.getElementById('globalJobSearch').value = keyword;
-
-    // 2. พูดตอบรับการสั่งการทันที
-    speak("กำลังค้นหา " + keyword + " จากระบบทั้งหมดให้ครับบอส");
-
-    // 3. สั่งรันฟังก์ชันค้นหา Global (ทำงานเหมือนบอสพิมพ์แล้วกด Enter)
-    doGlobalJobSearch(); 
-  }
   // 🚀 ลงทะเบียน Service Worker สำหรับ PWA
-  if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').then(reg => console.log('✅ Service Worker ลงทะเบียนสำเร็จ!')).catch(err => console.error('❌ Service Worker ล้มเหลว:', err)); }); }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('✅ Service Worker ลงทะเบียนสำเร็จ!'))
+        .catch(err => console.error('❌ Service Worker ล้มเหลว:', err));
+    });
+  }
 </script>
 </body>
 </html>
