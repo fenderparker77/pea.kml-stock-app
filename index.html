@@ -201,16 +201,13 @@
             </p>
           </div>
         </div>
-        <div class="d-flex align-items-center flex-wrap gap-2 mt-3">
+        <div class="d-flex align-items-center gap-3 mt-3">
           <span class="badge bg-info fs-6 text-white py-2 px-3 rounded-pill">มิเตอร์ 5(100)A. คงเหลือ: <span id="remainCountBadge">...</span></span>
           <div class="dropdown d-flex gap-2">
             <button class="btn btn-warning position-relative rounded-pill px-3" type="button" data-bs-toggle="dropdown"><i class="bi bi-bell-fill"></i><span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge" style="display:none;">0</span></button>
             <ul class="dropdown-menu dropdown-menu-end p-2 shadow" id="notifList" style="width: 320px; max-height:400px; overflow-y:auto;"><li><span class="dropdown-item text-muted text-center">ไม่มีการแจ้งเตือน</span></li></ul>
             <button class="btn btn-light rounded-pill border" type="button" data-bs-toggle="modal" data-bs-target="#historyModal"><i class="bi bi-clock-history"></i></button>
           </div>
-          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold px-3" id="btnHeaderCrossSync" onclick="syncCrossAppStockNow(this)" title="ดึงสถานะส่งงานจากแอปเปลี่ยนมิเตอร์มาตัดยอดทันที">
-            <i class="bi bi-arrow-repeat me-1"></i> ซิงค์ข้ามแอป
-          </button>
         </div>
       </div>
       <div class="col-md-5 text-center"><h6 class="text-secondary fw-bold">สรุปสถานะงานผู้รับเหมา</h6><div class="chart-container"><canvas id="jobChart"></canvas></div></div>
@@ -254,40 +251,12 @@
     </div></div>
 
     <!-- แท็บค้นหาและ Export -->
-    <div class="tab-pane fade" id="search"><div class="card p-4"><div class="mb-3 fw-bold text-secondary"><input class="form-check-input" type="radio" name="searchType" id="sP" value="PEA" checked onchange="toggleSearchUI()"> PEA &nbsp; <input class="form-check-input" type="radio" name="searchType" id="sN" value="NAME" onchange="toggleSearchUI()"> ชื่อผู้ใช้ไฟ</div><div class="input-group mb-3"><input type="text" id="searchKeyword" class="form-control p-3 border-primary" placeholder="พิมพ์หมายเลข PEA..."><datalist id="customerNameList"></datalist><button class="btn btn-primary px-4 fw-bold text-white" onclick="handleSearch()"><i class="bi bi-search"></i> ค้นหา</button></div><div id="searchResult" class="mt-3"></div></div></div>
+    <div class="tab-pane fade" id="search"><div class="card p-4"><div class="mb-3 fw-bold text-secondary"><input class="form-check-input" type="radio" name="searchType" id="sP" value="PEA" checked onchange="toggleSearchUI()"> PEA &nbsp; <input class="form-check-input" type="radio" name="searchType" id="sN" value="NAME" onchange="toggleSearchUI()"> ชื่อผู้ใช้ไฟ</div><div class="input-group mb-3"><input type="text" id="searchKeyword" class="form-control p-3 border-primary" placeholder="พิมพ์หมายเลข PEA..." onkeyup="if(event.key==='Enter') handleSearch()"><datalist id="customerNameList"></datalist><button class="btn btn-primary px-4 fw-bold text-white" onclick="handleSearch()"><i class="bi bi-search"></i> ค้นหา</button></div><div id="searchResult" class="mt-3"></div></div></div>
     <div class="tab-pane fade" id="export"><div class="card p-4 text-center"><div class="row mb-3"><div class="col"><label class="fw-bold text-secondary">จากวันที่:</label><input type="date" id="exportStartDate" class="form-control"></div><div class="col"><label class="fw-bold text-secondary">ถึงวันที่:</label><input type="date" id="exportEndDate" class="form-control"></div></div><div class="d-flex gap-2 justify-content-center mt-3"><button class="btn btn-success px-4 rounded-pill fw-bold" onclick="handleExport('EXCEL')"><i class="bi bi-file-earmark-excel"></i> ดาวน์โหลด Excel</button><button class="btn btn-danger px-4 rounded-pill fw-bold" onclick="handleExport('PDF')"><i class="bi bi-file-pdf"></i> บันทึก PDF</button></div></div></div>
     
     <!-- แท็บตารางสถานะงาน -->
-    <div class="tab-pane fade" id="completed">
-      <div class="card p-4">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-          <h4 class="text-info m-0 fw-bold"><i class="bi bi-check-circle-fill"></i> รายการส่งงานแล้ว</h4>
-          <button type="button" class="btn btn-sm btn-outline-info rounded-pill fw-bold px-3" onclick="syncCrossAppStockNow(this)">
-            <i class="bi bi-arrow-repeat me-1"></i> ซิงค์ตัดยอดจากแอปเปลี่ยนมิเตอร์
-          </button>
-        </div>
-        <div class="row mb-3">
-          <div class="col-md-4 mb-2"><select id="monthSelector" class="form-select border-info fw-bold" onchange="renderCompletedTable()"></select></div>
-          <div class="col-md-8 mb-2"><input type="text" id="searchCompleted" class="form-control border-info" placeholder="🔍 ค้นหาในตาราง..." onkeyup="filterTable('tableCompleted', this.value)"></div>
-        </div>
-        <div class="loader" id="completedLoader"><div class="spinner-border text-info"></div></div>
-        <div id="completedResult"></div>
-      </div>
-    </div>
-
-    <div class="tab-pane fade" id="pending">
-      <div class="card p-4">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-          <h4 class="text-warning m-0 fw-bold" style="color: #F9A825 !important;"><i class="bi bi-hourglass-split"></i> งานคงเหลือ</h4>
-          <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill fw-bold px-3" onclick="syncCrossAppStockNow(this)">
-            <i class="bi bi-arrow-repeat me-1"></i> เช็กตัดยอดจากแอปเปลี่ยนมิเตอร์ทันที
-          </button>
-        </div>
-        <input type="text" id="searchPending" class="form-control mb-3 border-warning" placeholder="🔍 ค้นหา PEA, ชื่อ..." onkeyup="filterTable('tablePending', this.value)">
-        <div class="loader" id="pendingLoader"><div class="spinner-border text-warning"></div></div>
-        <div id="pendingResult"></div>
-      </div>
-    </div>
+    <div class="tab-pane fade" id="completed"><div class="card p-4"><h4 class="text-info mb-3 fw-bold"><i class="bi bi-check-circle-fill"></i> รายการส่งงานแล้ว</h4><div class="row mb-3"><div class="col-md-4 mb-2"><select id="monthSelector" class="form-select border-info fw-bold" onchange="renderCompletedTable()"></select></div><div class="col-md-8 mb-2"><input type="text" id="searchCompleted" class="form-control border-info" placeholder="🔍 ค้นหาในตาราง..." onkeyup="filterTable('tableCompleted', this.value)"></div></div><div class="loader" id="completedLoader"><div class="spinner-border text-info"></div></div><div id="completedResult"></div></div></div>
+    <div class="tab-pane fade" id="pending"><div class="card p-4"><h4 class="text-warning mb-3 fw-bold" style="color: #F9A825 !important;"><i class="bi bi-hourglass-split"></i> งานคงเหลือ</h4><input type="text" id="searchPending" class="form-control mb-3 border-warning" placeholder="🔍 ค้นหา PEA, ชื่อ..." onkeyup="filterTable('tablePending', this.value)"><div class="loader" id="pendingLoader"><div class="spinner-border text-warning"></div></div><div id="pendingResult"></div></div></div>
 
     <!-- แท็บแจ้งไฟแพง -->
     <div class="tab-pane fade" id="elecTab">
@@ -337,14 +306,6 @@
   const ADMIN_SECRET = "fenderparker";
   const ADMIN_GATE_SESSION_KEY = "pea_stock_jarvis_admin_unlocked";
 
-  function normalizePeaKey(val) {
-    return String(val === undefined || val === null ? '' : val)
-      .replace(/^'+/, '')
-      .replace(/[\s\-]/g, '')
-      .toLowerCase()
-      .trim();
-  }
-
   function callAPI(action, params, onSuccess, onFailure) {
      fetch(API_URL, {
         method: 'POST',
@@ -354,47 +315,6 @@
      .then(response => response.json())
      .then(data => onSuccess(data))
      .catch(error => { console.error('API Error:', error); if(onFailure) onFailure(error); else alert('เชื่อมต่อเซิร์ฟเวอร์ล้มเหลว'); });
-  }
-
-  // =========================================================
-  // 🔄 ซิงค์ตัดยอดข้ามแอปทันที (แอปเปลี่ยนมิเตอร์ -> แอปสต็อกมิเตอร์)
-  // =========================================================
-  function syncCrossAppStockNow(triggerBtn, silent = false) {
-    const ogHtml = triggerBtn ? triggerBtn.innerHTML : '';
-    if (triggerBtn) {
-      triggerBtn.disabled = true;
-      triggerBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> กำลังซิงค์...';
-    }
-
-    callAPI("syncAllFromReplaceMeterApp", {}, function(res) {
-      if (triggerBtn) {
-        triggerBtn.disabled = false;
-        triggerBtn.innerHTML = ogHtml;
-      }
-
-      if (res && res.success) {
-        if (!silent) {
-          const syncedCount = res.syncedCount || 0;
-          const msg = syncedCount > 0
-            ? `✅ ซิงค์ตัดยอดข้ามแอปสำเร็จ! เปลี่ยนสถานะจาก "งานคงเหลือ" เป็น "ส่งงานแล้ว" จำนวน ${syncedCount} รายการ (${(res.syncedPeas || []).join(', ')})`
-            : `✅ ตรวจสอบข้อมูลข้ามแอปเรียบร้อยแล้ว (ข้อมูลเป็นปัจจุบันทั้งหมด)`;
-          alert(msg);
-        }
-        loadJobStatus();
-        loadJobStatusForChartSequential();
-      } else {
-        // Fallback กรณี Backend ยังใช้ getJobStatusMeters รุ่นเดิม
-        loadJobStatus(() => {
-          if (!silent) alert("อัปเดตสถานะงานคงเหลือและส่งงานแล้วเรียบร้อยครับ");
-        });
-      }
-    }, function() {
-      if (triggerBtn) {
-        triggerBtn.disabled = false;
-        triggerBtn.innerHTML = ogHtml;
-      }
-      loadJobStatus();
-    });
   }
 
   let myChart, currentUser = "", currentUserRole = "", currentPeaNumber = "";
@@ -582,7 +502,7 @@
   }
 
   function loadJobStatusForChartSequential() {
-      document.getElementById("loadingText").innerText = "ซิงค์สถานะข้ามแอป & เตรียมกราฟ (3/4)...";
+      document.getElementById("loadingText").innerText = "เตรียมข้อมูลกราฟ (3/4)...";
       callAPI("getJobStatusMeters", {}, function(r) {
           if(r.success) {
             completedMetersHeaders = r.compHeaders;
@@ -676,17 +596,20 @@
     myChart = new Chart(ctx, { type: 'doughnut', data: { labels: ['ส่งงานแล้ว', 'งานคงเหลือ'], datasets: [{ data: [comp, pend], backgroundColor: ['#6A4C9C', '#F9A825'], borderWidth: 0 }] }, options: { responsive: true, plugins: { legend: { position: 'bottom' } } } });
   }
 
+  function normalizeSearchDigits(str) {
+    return (str || "").toString().toLowerCase().replace(/[\s\-_]/g, "");
+  }
+
   function filterTable(tId, kw) {
-    const rawFilter = (kw || '').toLowerCase().trim();
-    const normFilter = normalizePeaKey(kw);
-    const table = document.getElementById(tId);
-    if(!table) return;
+    const filter = kw.toLowerCase().trim();
+    const filterClean = normalizeSearchDigits(kw);
+    const table = document.getElementById(tId); if(!table) return;
     const rows = table.getElementsByTagName("tr");
     for (let i = 1; i < rows.length; i++) {
-      const rowText = rows[i].innerText.toLowerCase();
-      const normRowText = normalizePeaKey(rows[i].innerText);
-      const isMatch = !rawFilter || rowText.indexOf(rawFilter) > -1 || (normFilter && normRowText.indexOf(normFilter) > -1);
-      rows[i].style.display = isMatch ? "" : "none";
+      const rowTxt = rows[i].innerText.toLowerCase();
+      const rowClean = normalizeSearchDigits(rowTxt);
+      const matched = rowTxt.indexOf(filter) > -1 || (filterClean.length >= 4 && rowClean.indexOf(filterClean) > -1);
+      rows[i].style.display = matched ? "" : "none";
     }
   }
 
@@ -719,10 +642,7 @@
           if (idx === 4) return (typeof c === 'string' && c.startsWith('http')) ? '<td><a href="'+c+'" target="_blank" class="badge bg-primary text-decoration-none"><i class="bi bi-image"></i> รูป</a></td>' : '<td><span class="text-muted small">ไม่มี</span></td>';
           if (idx === 8) {
               let badgeClass = "bg-secondary"; let cStr = c ? c.toString().trim() : "";
-              if (cStr === "ส่งงานแล้ว (คลัง)") badgeClass = "bg-info text-dark";
-              else if (cStr.includes("แอปเปลี่ยนมิเตอร์")) badgeClass = "bg-primary text-white";
-              else if (cStr === "ส่งงานแล้ว") badgeClass = "bg-warning text-dark";
-              else if (cStr === "เสร็จสมบูรณ์") badgeClass = "bg-success"; 
+              if (cStr === "ส่งงานแล้ว (คลัง)") badgeClass = "bg-info text-dark"; else if (cStr === "ส่งงานแล้ว") badgeClass = "bg-warning text-dark"; else if (cStr === "เสร็จสมบูรณ์") badgeClass = "bg-success"; 
               return '<td><span class="badge ' + badgeClass + ' shadow-sm p-2">' + c + '</span></td>';
           }
           return '<td>'+c+'</td>';
@@ -854,18 +774,26 @@
   }
 
   function executeGlobalSearch(kw) {
-     const normKw = normalizePeaKey(kw);
-     if(pendingMetersData.some(r => normalizePeaKey(r[1]).includes(normKw) || (r[2]||"").toString().toLowerCase().includes(kw))) {
+     const kwClean = normalizeSearchDigits(kw);
+     if(pendingMetersData.some(r => {
+       const p = (r[1]||"").toString().toLowerCase();
+       const n = (r[2]||"").toString().toLowerCase();
+       return p.includes(kw) || n.includes(kw) || (kwClean.length >= 4 && normalizeSearchDigits(p).includes(kwClean));
+     })) {
          new bootstrap.Tab(document.querySelector('[data-bs-target="#pending"]')).show();
          loadJobStatus(() => { document.getElementById("searchPending").value = kw; filterTable('tablePending', kw); });
          return;
      }
-     let fMonthRow = completedMetersData.find(r => normalizePeaKey(r[3]).includes(normKw) || (r[2]||"").toString().toLowerCase().includes(kw));
+     let fMonthRow = completedMetersData.find(r => {
+       const p = (r[3]||"").toString().toLowerCase();
+       const n = (r[2]||"").toString().toLowerCase();
+       return p.includes(kw) || n.includes(kw) || (kwClean.length >= 4 && normalizeSearchDigits(p).includes(kwClean));
+     });
      if(fMonthRow) { 
          let m = extractMonthYear(fMonthRow[1] !== "-" && fMonthRow[1] !== "ดึงจากแอปเปลี่ยนมิเตอร์" ? fMonthRow[1] : fMonthRow[0]); 
          new bootstrap.Tab(document.querySelector('[data-bs-target="#completed"]')).show();
          loadJobStatus(() => {
-           document.getElementById("monthSelector").value = m;
+           if (m !== "Unknown") document.getElementById("monthSelector").value = m;
            renderCompletedTable();
            document.getElementById("searchCompleted").value = kw;
            filterTable('tableCompleted', kw);
@@ -900,13 +828,13 @@
   }
 
   // =========================================================
-  // 🤖 J.A.R.V.I.S Smart Voice Brain v3.1 (คลังมิเตอร์ + ซิงค์ตัดยอดข้ามแอป)
+  // 🤖 J.A.R.V.I.S Smart Voice Brain v3.0 (เฉพาะทางคลังมิเตอร์ + ค่าไฟแพง)
   // =========================================================
   class JarvisStockVoiceBrain {
     constructor() {
       this.state = {
-        mode: 'IDLE',
-        pendingAction: null,
+        mode: 'IDLE',           // IDLE | AWAITING_ACTION | AWAITING_INTENT
+        pendingAction: null,    // 'OPEN_PENDING' | 'OPEN_COMPLETED' | 'OPEN_BORROW' | 'OPEN_ELEC_PENDING' | 'OPEN_SLA_MODAL' | 'OPEN_UPDATE_PEA'
         targetParam: null
       };
       this.STORAGE_KEY = 'jarvis_pea_stock_memory_v1';
@@ -945,7 +873,6 @@
       if (!container) return;
 
       let html = `<span class="small fw-bold" style="color:#4B2C83;"><i class="bi bi-stars"></i> J.A.R.V.I.S ด่วน:</span>`;
-      html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.triggerVoiceCrossSync()">🔄 ซิงค์ตัดยอดข้ามแอป</button>`;
       html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.analyzeStockSummary()">📊 สรุปคลังมิเตอร์</button>`;
       html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.analyzeSlaAlerts()">⏰ เช็กแจ้งเตือน SLA</button>`;
       html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.analyzePendingByBorrower()">📦 ยอดค้างส่งรายคน</button>`;
@@ -956,21 +883,6 @@
         html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.searchInStockSystem('${safe}')">🕒 ${cmd}</button>`;
       });
       container.innerHTML = html;
-    }
-
-    triggerVoiceCrossSync() {
-      this.showSubtitle('🔄 J.A.R.V.I.S กำลังซิงค์ข้ามแอป...', 'กำลังตรวจสอบ PEA ใหม่จากแอปเปลี่ยนมิเตอร์เพื่อตัดยอดอัตโนมัติ...', 0);
-      callAPI("syncAllFromReplaceMeterApp", {}, (res) => {
-        loadJobStatus();
-        if (res && res.success && res.syncedCount > 0) {
-          this.speak(`ซิงค์ตัดยอดข้ามแอปสำเร็จครับบอส เปลี่ยนสถานะจากงานคงเหลือเป็นส่งงานแล้วจำนวน <b>${res.syncedCount} รายการ</b> เรียบร้อยครับ`, false);
-        } else {
-          this.speak(`ตรวจสอบข้อมูลจากแอปเปลี่ยนมิเตอร์เรียบร้อยครับบอส สถานะมิเตอร์ทั้งหมดอัปเดตเป็นปัจจุบันแล้วครับ`, false);
-        }
-      }, () => {
-        loadJobStatus();
-        this.speak("อัปเดตข้อมูลสถานะมิเตอร์เรียบร้อยครับบอส", false);
-      });
     }
 
     unlockAudioEngine() {
@@ -1032,7 +944,7 @@
         rec.onstart = () => {
           this.isListening = true;
           document.getElementById('jarvis-btn')?.classList.add('listening');
-          this.showSubtitle('🎙️ J.A.R.V.I.S กำลังฟัง...', 'เชิญสั่งการเกี่ยวกับคลังมิเตอร์ ซิงค์ข้ามแอป หรืองานแจ้งไฟแพงได้เลยครับบอส', 0);
+          this.showSubtitle('🎙️ J.A.R.V.I.S กำลังฟัง...', 'เชิญสั่งการเกี่ยวกับคลังมิเตอร์หรืองานแจ้งไฟแพงได้เลยครับบอส', 0);
         };
 
         rec.onresult = (event) => {
@@ -1130,11 +1042,6 @@
         return;
       }
 
-      if (/(ซิงค์|ตัดยอดข้ามแอป|อัปเดตสถานะจากแอปเปลี่ยนมิเตอร์|ดึงสถานะเปลี่ยนมิเตอร์)/.test(text)) {
-        this.triggerVoiceCrossSync();
-        return;
-      }
-
       if (this.state.mode === 'AWAITING_ACTION') {
         if (affirmative.test(text)) {
           const act = this.state.pendingAction;
@@ -1158,7 +1065,7 @@
 
       if (/(ทำอะไรได้บ้าง|ช่วยด้วย|มีคำสั่งอะไรบ้าง|สั่งอะไรได้บ้าง)/.test(text)) {
         this.state.mode = 'AWAITING_INTENT';
-        this.speak("บอสสามารถสั่งให้ผม <b>ซิงค์ตัดยอดข้ามแอป</b>, <b>สรุปยอดคลังมิเตอร์</b>, <b>เช็กแจ้งเตือน SLA 4 วันทำการ</b>, <b>สรุปยอดมิเตอร์ค้างส่งรายคน</b>, <b>เทียบยอดส่งงานข้ามเดือน</b>, <b>เช็กงานแจ้งไฟแพง</b> หรือ <b>ค้นหาเลข PEA และชื่อลูกค้า</b> ได้เลยครับ อยากเริ่มเรื่องไหนก่อนดีครับ?", true);
+        this.speak("บอสสามารถสั่งให้ผม <b>สรุปยอดคลังมิเตอร์</b>, <b>เช็กแจ้งเตือน SLA 4 วันทำการ</b>, <b>สรุปยอดมิเตอร์ค้างส่งรายคน</b>, <b>เทียบยอดส่งงานข้ามเดือน</b>, <b>เช็กงานแจ้งไฟแพง</b> หรือ <b>ค้นหาเลข PEA และชื่อลูกค้า</b> ได้เลยครับ อยากเริ่มเรื่องไหนก่อนดีครับ?", true);
         return;
       }
 
@@ -1204,7 +1111,7 @@
       const cleaned = this.cleanText(text);
       if (cleaned.length < 2) {
         this.state.mode = 'AWAITING_INTENT';
-        this.speak(`ผมได้ยินว่า "${rawText}" ครับบอส ต้องการให้ <b>ซิงค์ตัดยอดข้ามแอป</b>, <b>สรุปคลังมิเตอร์</b>, <b>เช็ก SLA</b> หรือ <b>ค้นหาเลข PEA</b> ครับ?`, true);
+        this.speak(`ผมได้ยินว่า "${rawText}" ครับบอส ต้องการให้ <b>สรุปคลังมิเตอร์</b>, <b>เช็ก SLA</b>, <b>เช็กงานไฟแพง</b> หรือ <b>ค้นหาเลข PEA</b> ครับ?`, true);
         return;
       }
 
@@ -1279,7 +1186,7 @@
     analyzeCompletedCrossMonth() {
       this.fetchBrainData((data) => {
         const comp = data.completed || [];
-        const syncedFromReplace = comp.filter(r => (r[6] || '').includes('แอปเปลี่ยนมิเตอร์') || (r[8] || '').includes('แอปเปลี่ยนมิเตอร์')).length;
+        const syncedFromReplace = comp.filter(r => (r[6] || '').includes('จากแอปเปลี่ยนมิเตอร์')).length;
 
         const now = new Date();
         const curCE = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -1322,9 +1229,14 @@
 
     searchInStockSystem(keyword) {
       const kw = keyword.toLowerCase();
-      const normKw = normalizePeaKey(keyword);
+      const kwClean = normalizeSearchDigits(keyword);
       this.fetchBrainData((data) => {
-        const matchPend = data.pending.filter(r => normalizePeaKey(r[1]).includes(normKw) || (r[2] || '').toLowerCase().includes(kw) || (r[7] || '').toLowerCase().includes(kw));
+        const matchPend = data.pending.filter(r =>
+          (r[1] || '').toLowerCase().includes(kw) ||
+          (r[2] || '').toLowerCase().includes(kw) ||
+          (r[7] || '').toLowerCase().includes(kw) ||
+          (kwClean.length >= 4 && normalizeSearchDigits(r[1]).includes(kwClean))
+        );
         if (matchPend.length > 0) {
           new bootstrap.Tab(document.querySelector('[data-bs-target="#pending"]')).show();
           loadJobStatus(() => {
@@ -1344,7 +1256,12 @@
           return;
         }
 
-        const matchComp = data.completed.filter(r => normalizePeaKey(r[3]).includes(normKw) || (r[2] || '').toLowerCase().includes(kw) || (r[7] || '').toLowerCase().includes(kw));
+        const matchComp = data.completed.filter(r =>
+          (r[3] || '').toLowerCase().includes(kw) ||
+          (r[2] || '').toLowerCase().includes(kw) ||
+          (r[7] || '').toLowerCase().includes(kw) ||
+          (kwClean.length >= 4 && normalizeSearchDigits(r[3]).includes(kwClean))
+        );
         if (matchComp.length > 0) {
           const first = matchComp[0];
           const m = extractMonthYear((first[1] !== '-' && first[1] !== 'ดึงจากแอปเปลี่ยนมิเตอร์') ? first[1] : first[0]);
@@ -1360,7 +1277,11 @@
           return;
         }
 
-        const matchElec = data.elecReports.filter(e => normalizePeaKey(e.pea).includes(normKw) || (e.custName || '').toLowerCase().includes(kw));
+        const matchElec = data.elecReports.filter(e =>
+          (e.pea || '').toLowerCase().includes(kw) ||
+          (e.custName || '').toLowerCase().includes(kw) ||
+          (kwClean.length >= 4 && normalizeSearchDigits(e.pea).includes(kwClean))
+        );
         if (matchElec.length > 0) {
           new bootstrap.Tab(document.querySelector('[data-bs-target="#elecTab"]')).show();
           loadElecData(() => {
