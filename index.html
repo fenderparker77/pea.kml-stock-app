@@ -201,13 +201,16 @@
             </p>
           </div>
         </div>
-        <div class="d-flex align-items-center gap-3 mt-3">
+        <div class="d-flex align-items-center flex-wrap gap-2 mt-3">
           <span class="badge bg-info fs-6 text-white py-2 px-3 rounded-pill">มิเตอร์ 5(100)A. คงเหลือ: <span id="remainCountBadge">...</span></span>
           <div class="dropdown d-flex gap-2">
             <button class="btn btn-warning position-relative rounded-pill px-3" type="button" data-bs-toggle="dropdown"><i class="bi bi-bell-fill"></i><span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge" style="display:none;">0</span></button>
             <ul class="dropdown-menu dropdown-menu-end p-2 shadow" id="notifList" style="width: 320px; max-height:400px; overflow-y:auto;"><li><span class="dropdown-item text-muted text-center">ไม่มีการแจ้งเตือน</span></li></ul>
             <button class="btn btn-light rounded-pill border" type="button" data-bs-toggle="modal" data-bs-target="#historyModal"><i class="bi bi-clock-history"></i></button>
           </div>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold px-3" id="btnHeaderCrossSync" onclick="syncCrossAppStockNow(this)" title="ดึงสถานะส่งงานจากแอปเปลี่ยนมิเตอร์มาตัดยอดทันที">
+            <i class="bi bi-arrow-repeat me-1"></i> ซิงค์ข้ามแอป
+          </button>
         </div>
       </div>
       <div class="col-md-5 text-center"><h6 class="text-secondary fw-bold">สรุปสถานะงานผู้รับเหมา</h6><div class="chart-container"><canvas id="jobChart"></canvas></div></div>
@@ -255,8 +258,36 @@
     <div class="tab-pane fade" id="export"><div class="card p-4 text-center"><div class="row mb-3"><div class="col"><label class="fw-bold text-secondary">จากวันที่:</label><input type="date" id="exportStartDate" class="form-control"></div><div class="col"><label class="fw-bold text-secondary">ถึงวันที่:</label><input type="date" id="exportEndDate" class="form-control"></div></div><div class="d-flex gap-2 justify-content-center mt-3"><button class="btn btn-success px-4 rounded-pill fw-bold" onclick="handleExport('EXCEL')"><i class="bi bi-file-earmark-excel"></i> ดาวน์โหลด Excel</button><button class="btn btn-danger px-4 rounded-pill fw-bold" onclick="handleExport('PDF')"><i class="bi bi-file-pdf"></i> บันทึก PDF</button></div></div></div>
     
     <!-- แท็บตารางสถานะงาน -->
-    <div class="tab-pane fade" id="completed"><div class="card p-4"><h4 class="text-info mb-3 fw-bold"><i class="bi bi-check-circle-fill"></i> รายการส่งงานแล้ว</h4><div class="row mb-3"><div class="col-md-4 mb-2"><select id="monthSelector" class="form-select border-info fw-bold" onchange="renderCompletedTable()"></select></div><div class="col-md-8 mb-2"><input type="text" id="searchCompleted" class="form-control border-info" placeholder="🔍 ค้นหาในตาราง..." onkeyup="filterTable('tableCompleted', this.value)"></div></div><div class="loader" id="completedLoader"><div class="spinner-border text-info"></div></div><div id="completedResult"></div></div></div>
-    <div class="tab-pane fade" id="pending"><div class="card p-4"><h4 class="text-warning mb-3 fw-bold" style="color: #F9A825 !important;"><i class="bi bi-hourglass-split"></i> งานคงเหลือ</h4><input type="text" id="searchPending" class="form-control mb-3 border-warning" placeholder="🔍 ค้นหา PEA, ชื่อ..." onkeyup="filterTable('tablePending', this.value)"><div class="loader" id="pendingLoader"><div class="spinner-border text-warning"></div></div><div id="pendingResult"></div></div></div>
+    <div class="tab-pane fade" id="completed">
+      <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h4 class="text-info m-0 fw-bold"><i class="bi bi-check-circle-fill"></i> รายการส่งงานแล้ว</h4>
+          <button type="button" class="btn btn-sm btn-outline-info rounded-pill fw-bold px-3" onclick="syncCrossAppStockNow(this)">
+            <i class="bi bi-arrow-repeat me-1"></i> ซิงค์ตัดยอดจากแอปเปลี่ยนมิเตอร์
+          </button>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-4 mb-2"><select id="monthSelector" class="form-select border-info fw-bold" onchange="renderCompletedTable()"></select></div>
+          <div class="col-md-8 mb-2"><input type="text" id="searchCompleted" class="form-control border-info" placeholder="🔍 ค้นหาในตาราง..." onkeyup="filterTable('tableCompleted', this.value)"></div>
+        </div>
+        <div class="loader" id="completedLoader"><div class="spinner-border text-info"></div></div>
+        <div id="completedResult"></div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="pending">
+      <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h4 class="text-warning m-0 fw-bold" style="color: #F9A825 !important;"><i class="bi bi-hourglass-split"></i> งานคงเหลือ</h4>
+          <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill fw-bold px-3" onclick="syncCrossAppStockNow(this)">
+            <i class="bi bi-arrow-repeat me-1"></i> เช็กตัดยอดจากแอปเปลี่ยนมิเตอร์ทันที
+          </button>
+        </div>
+        <input type="text" id="searchPending" class="form-control mb-3 border-warning" placeholder="🔍 ค้นหา PEA, ชื่อ..." onkeyup="filterTable('tablePending', this.value)">
+        <div class="loader" id="pendingLoader"><div class="spinner-border text-warning"></div></div>
+        <div id="pendingResult"></div>
+      </div>
+    </div>
 
     <!-- แท็บแจ้งไฟแพง -->
     <div class="tab-pane fade" id="elecTab">
@@ -306,6 +337,14 @@
   const ADMIN_SECRET = "fenderparker";
   const ADMIN_GATE_SESSION_KEY = "pea_stock_jarvis_admin_unlocked";
 
+  function normalizePeaKey(val) {
+    return String(val === undefined || val === null ? '' : val)
+      .replace(/^'+/, '')
+      .replace(/[\s\-]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
   function callAPI(action, params, onSuccess, onFailure) {
      fetch(API_URL, {
         method: 'POST',
@@ -315,6 +354,47 @@
      .then(response => response.json())
      .then(data => onSuccess(data))
      .catch(error => { console.error('API Error:', error); if(onFailure) onFailure(error); else alert('เชื่อมต่อเซิร์ฟเวอร์ล้มเหลว'); });
+  }
+
+  // =========================================================
+  // 🔄 ซิงค์ตัดยอดข้ามแอปทันที (แอปเปลี่ยนมิเตอร์ -> แอปสต็อกมิเตอร์)
+  // =========================================================
+  function syncCrossAppStockNow(triggerBtn, silent = false) {
+    const ogHtml = triggerBtn ? triggerBtn.innerHTML : '';
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> กำลังซิงค์...';
+    }
+
+    callAPI("syncAllFromReplaceMeterApp", {}, function(res) {
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.innerHTML = ogHtml;
+      }
+
+      if (res && res.success) {
+        if (!silent) {
+          const syncedCount = res.syncedCount || 0;
+          const msg = syncedCount > 0
+            ? `✅ ซิงค์ตัดยอดข้ามแอปสำเร็จ! เปลี่ยนสถานะจาก "งานคงเหลือ" เป็น "ส่งงานแล้ว" จำนวน ${syncedCount} รายการ (${(res.syncedPeas || []).join(', ')})`
+            : `✅ ตรวจสอบข้อมูลข้ามแอปเรียบร้อยแล้ว (ข้อมูลเป็นปัจจุบันทั้งหมด)`;
+          alert(msg);
+        }
+        loadJobStatus();
+        loadJobStatusForChartSequential();
+      } else {
+        // Fallback กรณี Backend ยังใช้ getJobStatusMeters รุ่นเดิม
+        loadJobStatus(() => {
+          if (!silent) alert("อัปเดตสถานะงานคงเหลือและส่งงานแล้วเรียบร้อยครับ");
+        });
+      }
+    }, function() {
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.innerHTML = ogHtml;
+      }
+      loadJobStatus();
+    });
   }
 
   let myChart, currentUser = "", currentUserRole = "", currentPeaNumber = "";
@@ -427,7 +507,6 @@
         badge.innerText = "Admin";
         badge.className = "badge bg-danger ms-2";
         document.getElementById("th-manage").style.display = "table-cell";
-        // เปิด J.A.R.V.I.S อัตโนมัติสำหรับ Admin
         enableJarvisAdminMode(false);
       } else if (currentUserRole === "CONTRACTOR") {
           badge.innerText = "ผู้รับเหมา"; badge.className = "badge bg-warning text-dark ms-2";
@@ -438,7 +517,6 @@
           document.getElementById("tab-borrow").style.display = "block"; document.getElementById("tab-search").style.display = "block"; document.getElementById("tab-export").style.display = "block"; document.getElementById("th-manage").style.display = "none";
       }
 
-      // ตรวจสอบหากเคยปลดล็อกด้วยรหัสผ่านใน Session นี้ไว้แล้ว
       if (sessionStorage.getItem(ADMIN_GATE_SESSION_KEY) === 'true' && !isJarvisAdminEnabled) {
         enableJarvisAdminMode(false);
       }
@@ -504,7 +582,7 @@
   }
 
   function loadJobStatusForChartSequential() {
-      document.getElementById("loadingText").innerText = "เตรียมข้อมูลกราฟ (3/4)...";
+      document.getElementById("loadingText").innerText = "ซิงค์สถานะข้ามแอป & เตรียมกราฟ (3/4)...";
       callAPI("getJobStatusMeters", {}, function(r) {
           if(r.success) {
             completedMetersHeaders = r.compHeaders;
@@ -599,8 +677,17 @@
   }
 
   function filterTable(tId, kw) {
-    const filter = kw.toLowerCase(); const table = document.getElementById(tId); if(!table) return;
-    const rows = table.getElementsByTagName("tr"); for (let i = 1; i < rows.length; i++) { rows[i].style.display = rows[i].innerText.toLowerCase().indexOf(filter) > -1 ? "" : "none"; }
+    const rawFilter = (kw || '').toLowerCase().trim();
+    const normFilter = normalizePeaKey(kw);
+    const table = document.getElementById(tId);
+    if(!table) return;
+    const rows = table.getElementsByTagName("tr");
+    for (let i = 1; i < rows.length; i++) {
+      const rowText = rows[i].innerText.toLowerCase();
+      const normRowText = normalizePeaKey(rows[i].innerText);
+      const isMatch = !rawFilter || rowText.indexOf(rawFilter) > -1 || (normFilter && normRowText.indexOf(normFilter) > -1);
+      rows[i].style.display = isMatch ? "" : "none";
+    }
   }
 
   function extractMonthYear(dStr) {
@@ -632,7 +719,10 @@
           if (idx === 4) return (typeof c === 'string' && c.startsWith('http')) ? '<td><a href="'+c+'" target="_blank" class="badge bg-primary text-decoration-none"><i class="bi bi-image"></i> รูป</a></td>' : '<td><span class="text-muted small">ไม่มี</span></td>';
           if (idx === 8) {
               let badgeClass = "bg-secondary"; let cStr = c ? c.toString().trim() : "";
-              if (cStr === "ส่งงานแล้ว (คลัง)") badgeClass = "bg-info text-dark"; else if (cStr === "ส่งงานแล้ว") badgeClass = "bg-warning text-dark"; else if (cStr === "เสร็จสมบูรณ์") badgeClass = "bg-success"; 
+              if (cStr === "ส่งงานแล้ว (คลัง)") badgeClass = "bg-info text-dark";
+              else if (cStr.includes("แอปเปลี่ยนมิเตอร์")) badgeClass = "bg-primary text-white";
+              else if (cStr === "ส่งงานแล้ว") badgeClass = "bg-warning text-dark";
+              else if (cStr === "เสร็จสมบูรณ์") badgeClass = "bg-success"; 
               return '<td><span class="badge ' + badgeClass + ' shadow-sm p-2">' + c + '</span></td>';
           }
           return '<td>'+c+'</td>';
@@ -649,6 +739,7 @@
           document.getElementById("completedLoader").style.display="none"; document.getElementById("pendingLoader").style.display="none";
           if(!r.success) { document.getElementById("completedResult").innerHTML = '<div class="alert alert-danger">'+r.message+'</div>'; document.getElementById("pendingResult").innerHTML = '<div class="alert alert-danger">'+r.message+'</div>'; return; }
           completedMetersHeaders = r.compHeaders; completedMetersData = r.completed; pendingMetersHeaders = r.pendHeaders; pendingMetersData = r.pending;
+          drawPieChart(completedMetersData.length, pendingMetersData.length);
           populateMonthSelector(); renderCompletedTable(); 
           if(pendingMetersData.length > 0) {
               let phtml = '<div class="table-container"><table id="tablePending" class="table table-sm table-striped mb-0" style="white-space: nowrap; background: rgba(255,255,255,0.7);"><thead><tr>';
@@ -763,12 +854,13 @@
   }
 
   function executeGlobalSearch(kw) {
-     if(pendingMetersData.some(r => (r[1]||"").toString().toLowerCase().includes(kw) || (r[2]||"").toString().toLowerCase().includes(kw))) {
+     const normKw = normalizePeaKey(kw);
+     if(pendingMetersData.some(r => normalizePeaKey(r[1]).includes(normKw) || (r[2]||"").toString().toLowerCase().includes(kw))) {
          new bootstrap.Tab(document.querySelector('[data-bs-target="#pending"]')).show();
          loadJobStatus(() => { document.getElementById("searchPending").value = kw; filterTable('tablePending', kw); });
          return;
      }
-     let fMonthRow = completedMetersData.find(r => (r[3]||"").toString().toLowerCase().includes(kw) || (r[2]||"").toString().toLowerCase().includes(kw));
+     let fMonthRow = completedMetersData.find(r => normalizePeaKey(r[3]).includes(normKw) || (r[2]||"").toString().toLowerCase().includes(kw));
      if(fMonthRow) { 
          let m = extractMonthYear(fMonthRow[1] !== "-" && fMonthRow[1] !== "ดึงจากแอปเปลี่ยนมิเตอร์" ? fMonthRow[1] : fMonthRow[0]); 
          new bootstrap.Tab(document.querySelector('[data-bs-target="#completed"]')).show();
@@ -808,13 +900,13 @@
   }
 
   // =========================================================
-  // 🤖 J.A.R.V.I.S Smart Voice Brain v3.0 (เฉพาะทางคลังมิเตอร์ + ค่าไฟแพง)
+  // 🤖 J.A.R.V.I.S Smart Voice Brain v3.1 (คลังมิเตอร์ + ซิงค์ตัดยอดข้ามแอป)
   // =========================================================
   class JarvisStockVoiceBrain {
     constructor() {
       this.state = {
-        mode: 'IDLE',           // IDLE | AWAITING_ACTION | AWAITING_INTENT
-        pendingAction: null,    // 'OPEN_PENDING' | 'OPEN_COMPLETED' | 'OPEN_BORROW' | 'OPEN_ELEC_PENDING' | 'OPEN_SLA_MODAL' | 'OPEN_UPDATE_PEA'
+        mode: 'IDLE',
+        pendingAction: null,
         targetParam: null
       };
       this.STORAGE_KEY = 'jarvis_pea_stock_memory_v1';
@@ -853,6 +945,7 @@
       if (!container) return;
 
       let html = `<span class="small fw-bold" style="color:#4B2C83;"><i class="bi bi-stars"></i> J.A.R.V.I.S ด่วน:</span>`;
+      html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.triggerVoiceCrossSync()">🔄 ซิงค์ตัดยอดข้ามแอป</button>`;
       html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.analyzeStockSummary()">📊 สรุปคลังมิเตอร์</button>`;
       html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.analyzeSlaAlerts()">⏰ เช็กแจ้งเตือน SLA</button>`;
       html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.analyzePendingByBorrower()">📦 ยอดค้างส่งรายคน</button>`;
@@ -863,6 +956,21 @@
         html += `<button type="button" class="voice-chip" onclick="jarvisStockBrain.searchInStockSystem('${safe}')">🕒 ${cmd}</button>`;
       });
       container.innerHTML = html;
+    }
+
+    triggerVoiceCrossSync() {
+      this.showSubtitle('🔄 J.A.R.V.I.S กำลังซิงค์ข้ามแอป...', 'กำลังตรวจสอบ PEA ใหม่จากแอปเปลี่ยนมิเตอร์เพื่อตัดยอดอัตโนมัติ...', 0);
+      callAPI("syncAllFromReplaceMeterApp", {}, (res) => {
+        loadJobStatus();
+        if (res && res.success && res.syncedCount > 0) {
+          this.speak(`ซิงค์ตัดยอดข้ามแอปสำเร็จครับบอส เปลี่ยนสถานะจากงานคงเหลือเป็นส่งงานแล้วจำนวน <b>${res.syncedCount} รายการ</b> เรียบร้อยครับ`, false);
+        } else {
+          this.speak(`ตรวจสอบข้อมูลจากแอปเปลี่ยนมิเตอร์เรียบร้อยครับบอส สถานะมิเตอร์ทั้งหมดอัปเดตเป็นปัจจุบันแล้วครับ`, false);
+        }
+      }, () => {
+        loadJobStatus();
+        this.speak("อัปเดตข้อมูลสถานะมิเตอร์เรียบร้อยครับบอส", false);
+      });
     }
 
     unlockAudioEngine() {
@@ -924,7 +1032,7 @@
         rec.onstart = () => {
           this.isListening = true;
           document.getElementById('jarvis-btn')?.classList.add('listening');
-          this.showSubtitle('🎙️ J.A.R.V.I.S กำลังฟัง...', 'เชิญสั่งการเกี่ยวกับคลังมิเตอร์หรืองานแจ้งไฟแพงได้เลยครับบอส', 0);
+          this.showSubtitle('🎙️ J.A.R.V.I.S กำลังฟัง...', 'เชิญสั่งการเกี่ยวกับคลังมิเตอร์ ซิงค์ข้ามแอป หรืองานแจ้งไฟแพงได้เลยครับบอส', 0);
         };
 
         rec.onresult = (event) => {
@@ -1011,9 +1119,6 @@
       });
     }
 
-    // =========================================================================
-    // 🧠 วิเคราะห์เจตนาและคำสั่งเสียงทั้ง 10 หมวดสำหรับแอป Stock Meter
-    // =========================================================================
     handleInput(rawText) {
       if (!isJarvisAdminEnabled) return;
       const text = rawText.toLowerCase().trim();
@@ -1025,7 +1130,11 @@
         return;
       }
 
-      // 1. จัดการคำตอบต่อเนื่อง (Follow-up)
+      if (/(ซิงค์|ตัดยอดข้ามแอป|อัปเดตสถานะจากแอปเปลี่ยนมิเตอร์|ดึงสถานะเปลี่ยนมิเตอร์)/.test(text)) {
+        this.triggerVoiceCrossSync();
+        return;
+      }
+
       if (this.state.mode === 'AWAITING_ACTION') {
         if (affirmative.test(text)) {
           const act = this.state.pendingAction;
@@ -1047,21 +1156,18 @@
         if (/(ไฟแพง|ไฟรั่ว)/.test(text)) { this.analyzeElecReports(); return; }
       }
 
-      // 2. คู่มือคำสั่งเสียง
       if (/(ทำอะไรได้บ้าง|ช่วยด้วย|มีคำสั่งอะไรบ้าง|สั่งอะไรได้บ้าง)/.test(text)) {
         this.state.mode = 'AWAITING_INTENT';
-        this.speak("บอสสามารถสั่งให้ผม <b>สรุปยอดคลังมิเตอร์</b>, <b>เช็กแจ้งเตือน SLA 4 วันทำการ</b>, <b>สรุปยอดมิเตอร์ค้างส่งรายคน</b>, <b>เทียบยอดส่งงานข้ามเดือน</b>, <b>เช็กงานแจ้งไฟแพง</b> หรือ <b>ค้นหาเลข PEA และชื่อลูกค้า</b> ได้เลยครับ อยากเริ่มเรื่องไหนก่อนดีครับ?", true);
+        this.speak("บอสสามารถสั่งให้ผม <b>ซิงค์ตัดยอดข้ามแอป</b>, <b>สรุปยอดคลังมิเตอร์</b>, <b>เช็กแจ้งเตือน SLA 4 วันทำการ</b>, <b>สรุปยอดมิเตอร์ค้างส่งรายคน</b>, <b>เทียบยอดส่งงานข้ามเดือน</b>, <b>เช็กงานแจ้งไฟแพง</b> หรือ <b>ค้นหาเลข PEA และชื่อลูกค้า</b> ได้เลยครับ อยากเริ่มเรื่องไหนก่อนดีครับ?", true);
         return;
       }
 
-      // 3. ส่งออกรายงาน Excel
       if (/(export|เอ็กซ์เซล|ส่งออก|ดาวน์โหลดรายงาน)/i.test(text)) {
         this.speak("กำลังเปิดหน้า Export รายงานให้ครับบอส", false);
         new bootstrap.Tab(document.querySelector('[data-bs-target="#export"]')).show();
         return;
       }
 
-      // 4. เช็กมิเตอร์คิวถัดไป / เปิดหน้าเบิกมิเตอร์
       if (/(คิวถัดไป|ลูกถัดไป|เปิดหน้าเบิก|เบิกมิเตอร์)/.test(text)) {
         const nextPea = document.getElementById('targetPeaDisplay')?.innerText || 'กำลังโหลด';
         this.state.mode = 'AWAITING_ACTION';
@@ -1070,49 +1176,41 @@
         return;
       }
 
-      // 5. เช็กแจ้งเตือน SLA / เกินกำหนด 4 วันทำการ
       if (/(sla|ครบกำหนด|เกินกำหนด|แจ้งเตือน|เร่งด่วน)/i.test(text)) {
         this.analyzeSlaAlerts();
         return;
       }
 
-      // 6. เช็กงานแจ้งไฟแพง / ไฟรั่ว
       if (/(ไฟแพง|ค่าไฟ|ไฟรั่ว|รอตรวจสอบ)/.test(text)) {
         this.analyzeElecReports();
         return;
       }
 
-      // 7. เทียบยอดส่งงานเดือนนี้กับเดือนที่แล้ว
       if (/(ส่งงานแล้ว|เทียบเดือน|เดือนนี้|เดือนที่แล้ว)/.test(text) && /(กี่|ยอด|สรุป|เทียบ|ส่งงาน)/.test(text)) {
         this.analyzeCompletedCrossMonth();
         return;
       }
 
-      // 8. เช็กยอดค้างส่ง / งานคงเหลือแยกตามผู้เบิก
       if (/(ค้างส่ง|คงเหลือ|ใครเบิก|ผู้รับเหมา|ผรม)/.test(text) && /(กี่|มี|ยอด|สรุป|ใคร|บ้าง)/.test(text)) {
         this.analyzePendingByBorrower();
         return;
       }
 
-      // 9. สรุปภาพรวมคลังมิเตอร์ & ยอด 5(100)A คงเหลือ
       if (/(สรุป|ภาพรวม|สต็อก|คลัง|เหลือกี่ลูก|5 แอมป์|แบต n)/i.test(text)) {
         this.analyzeStockSummary();
         return;
       }
 
-      // 10. ค้นหาเจาะจง (เลข PEA / ชื่อผู้ใช้ไฟ)
       const cleaned = this.cleanText(text);
       if (cleaned.length < 2) {
         this.state.mode = 'AWAITING_INTENT';
-        this.speak(`ผมได้ยินว่า "${rawText}" ครับบอส ต้องการให้ <b>สรุปคลังมิเตอร์</b>, <b>เช็ก SLA</b>, <b>เช็กงานไฟแพง</b> หรือ <b>ค้นหาเลข PEA</b> ครับ?`, true);
+        this.speak(`ผมได้ยินว่า "${rawText}" ครับบอส ต้องการให้ <b>ซิงค์ตัดยอดข้ามแอป</b>, <b>สรุปคลังมิเตอร์</b>, <b>เช็ก SLA</b> หรือ <b>ค้นหาเลข PEA</b> ครับ?`, true);
         return;
       }
 
       this.saveCommandToMemory(cleaned);
       this.searchInStockSystem(cleaned);
     }
-
-    // --- ฟังก์ชันวิเคราะห์เชิงลึกแต่ละหมวด ---
 
     analyzeStockSummary() {
       this.fetchBrainData((data) => {
@@ -1181,7 +1279,7 @@
     analyzeCompletedCrossMonth() {
       this.fetchBrainData((data) => {
         const comp = data.completed || [];
-        const syncedFromReplace = comp.filter(r => r[6] === 'จากแอปเปลี่ยนมิเตอร์').length;
+        const syncedFromReplace = comp.filter(r => (r[6] || '').includes('แอปเปลี่ยนมิเตอร์') || (r[8] || '').includes('แอปเปลี่ยนมิเตอร์')).length;
 
         const now = new Date();
         const curCE = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -1224,9 +1322,9 @@
 
     searchInStockSystem(keyword) {
       const kw = keyword.toLowerCase();
+      const normKw = normalizePeaKey(keyword);
       this.fetchBrainData((data) => {
-        // 1. ค้นหาในงานคงเหลือ
-        const matchPend = data.pending.filter(r => (r[1] || '').toLowerCase().includes(kw) || (r[2] || '').toLowerCase().includes(kw) || (r[7] || '').toLowerCase().includes(kw));
+        const matchPend = data.pending.filter(r => normalizePeaKey(r[1]).includes(normKw) || (r[2] || '').toLowerCase().includes(kw) || (r[7] || '').toLowerCase().includes(kw));
         if (matchPend.length > 0) {
           new bootstrap.Tab(document.querySelector('[data-bs-target="#pending"]')).show();
           loadJobStatus(() => {
@@ -1246,8 +1344,7 @@
           return;
         }
 
-        // 2. ค้นหาในงานส่งแล้ว
-        const matchComp = data.completed.filter(r => (r[3] || '').toLowerCase().includes(kw) || (r[2] || '').toLowerCase().includes(kw) || (r[7] || '').toLowerCase().includes(kw));
+        const matchComp = data.completed.filter(r => normalizePeaKey(r[3]).includes(normKw) || (r[2] || '').toLowerCase().includes(kw) || (r[7] || '').toLowerCase().includes(kw));
         if (matchComp.length > 0) {
           const first = matchComp[0];
           const m = extractMonthYear((first[1] !== '-' && first[1] !== 'ดึงจากแอปเปลี่ยนมิเตอร์') ? first[1] : first[0]);
@@ -1263,8 +1360,7 @@
           return;
         }
 
-        // 3. ค้นหาในงานแจ้งไฟแพง
-        const matchElec = data.elecReports.filter(e => (e.pea || '').toLowerCase().includes(kw) || (e.custName || '').toLowerCase().includes(kw));
+        const matchElec = data.elecReports.filter(e => normalizePeaKey(e.pea).includes(normKw) || (e.custName || '').toLowerCase().includes(kw));
         if (matchElec.length > 0) {
           new bootstrap.Tab(document.querySelector('[data-bs-target="#elecTab"]')).show();
           loadElecData(() => {
