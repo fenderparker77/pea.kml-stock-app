@@ -69,7 +69,7 @@
     #hiddenTableForPdf, .mode-section { display: none; }
     .app-logo { width: 75px; height: 75px; object-fit: cover; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); border: 2px solid white; }
 
-    /* 🤖 J.A.R.V.I.S Smart Voice Floating Button (ซ่อนเป็นค่าเริ่มต้น จนกว่า Admin จะยืนยันตัวตน) */
+    /* 🤖 J.A.R.V.I.S Smart Voice Floating Button */
     .jarvis-fab {
       position: fixed;
       bottom: 28px;
@@ -123,7 +123,6 @@
       backdrop-filter: blur(8px);
     }
 
-    /* ปุ่มลัดคำสั่งอัจฉริยะ (แสดงเฉพาะ Admin) */
     .voice-chip {
       font-size: 0.78rem;
       border-radius: 20px;
@@ -201,7 +200,7 @@
             </p>
           </div>
         </div>
-        <div class="d-flex align-items-center gap-3 mt-3">
+        <div class="d-flex align-items-center gap-3 mt-3 flex-wrap">
           <span class="badge bg-info fs-6 text-white py-2 px-3 rounded-pill">มิเตอร์ 5(100)A. คงเหลือ: <span id="remainCountBadge">...</span></span>
           <div class="dropdown d-flex gap-2">
             <button class="btn btn-warning position-relative rounded-pill px-3" type="button" data-bs-toggle="dropdown"><i class="bi bi-bell-fill"></i><span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge" style="display:none;">0</span></button>
@@ -251,12 +250,27 @@
     </div></div>
 
     <!-- แท็บค้นหาและ Export -->
-    <div class="tab-pane fade" id="search"><div class="card p-4"><div class="mb-3 fw-bold text-secondary"><input class="form-check-input" type="radio" name="searchType" id="sP" value="PEA" checked onchange="toggleSearchUI()"> PEA &nbsp; <input class="form-check-input" type="radio" name="searchType" id="sN" value="NAME" onchange="toggleSearchUI()"> ชื่อผู้ใช้ไฟ</div><div class="input-group mb-3"><input type="text" id="searchKeyword" class="form-control p-3 border-primary" placeholder="พิมพ์หมายเลข PEA..." onkeyup="if(event.key==='Enter') handleSearch()"><datalist id="customerNameList"></datalist><button class="btn btn-primary px-4 fw-bold text-white" onclick="handleSearch()"><i class="bi bi-search"></i> ค้นหา</button></div><div id="searchResult" class="mt-3"></div></div></div>
+    <div class="tab-pane fade" id="search"><div class="card p-4"><div class="mb-3 fw-bold text-secondary"><input class="form-check-input" type="radio" name="searchType" id="sP" value="PEA" checked onchange="toggleSearchUI()"> PEA &nbsp; <input class="form-check-input" type="radio" name="searchType" id="sN" value="NAME" onchange="toggleSearchUI()"> ชื่อผู้ใช้ไฟ</div><div class="input-group mb-3"><input type="text" id="searchKeyword" class="form-control p-3 border-primary" placeholder="พิมพ์หมายเลข PEA..."><datalist id="customerNameList"></datalist><button class="btn btn-primary px-4 fw-bold text-white" onclick="handleSearch()"><i class="bi bi-search"></i> ค้นหา</button></div><div id="searchResult" class="mt-3"></div></div></div>
     <div class="tab-pane fade" id="export"><div class="card p-4 text-center"><div class="row mb-3"><div class="col"><label class="fw-bold text-secondary">จากวันที่:</label><input type="date" id="exportStartDate" class="form-control"></div><div class="col"><label class="fw-bold text-secondary">ถึงวันที่:</label><input type="date" id="exportEndDate" class="form-control"></div></div><div class="d-flex gap-2 justify-content-center mt-3"><button class="btn btn-success px-4 rounded-pill fw-bold" onclick="handleExport('EXCEL')"><i class="bi bi-file-earmark-excel"></i> ดาวน์โหลด Excel</button><button class="btn btn-danger px-4 rounded-pill fw-bold" onclick="handleExport('PDF')"><i class="bi bi-file-pdf"></i> บันทึก PDF</button></div></div></div>
     
     <!-- แท็บตารางสถานะงาน -->
-    <div class="tab-pane fade" id="completed"><div class="card p-4"><h4 class="text-info mb-3 fw-bold"><i class="bi bi-check-circle-fill"></i> รายการส่งงานแล้ว</h4><div class="row mb-3"><div class="col-md-4 mb-2"><select id="monthSelector" class="form-select border-info fw-bold" onchange="renderCompletedTable()"></select></div><div class="col-md-8 mb-2"><input type="text" id="searchCompleted" class="form-control border-info" placeholder="🔍 ค้นหาในตาราง..." onkeyup="filterTable('tableCompleted', this.value)"></div></div><div class="loader" id="completedLoader"><div class="spinner-border text-info"></div></div><div id="completedResult"></div></div></div>
-    <div class="tab-pane fade" id="pending"><div class="card p-4"><h4 class="text-warning mb-3 fw-bold" style="color: #F9A825 !important;"><i class="bi bi-hourglass-split"></i> งานคงเหลือ</h4><input type="text" id="searchPending" class="form-control mb-3 border-warning" placeholder="🔍 ค้นหา PEA, ชื่อ..." onkeyup="filterTable('tablePending', this.value)"><div class="loader" id="pendingLoader"><div class="spinner-border text-warning"></div></div><div id="pendingResult"></div></div></div>
+    <div class="tab-pane fade" id="completed"><div class="card p-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h4 class="text-info m-0 fw-bold"><i class="bi bi-check-circle-fill"></i> รายการส่งงานแล้ว</h4>
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="syncCrossAppNow(this)"><i class="bi bi-arrow-repeat"></i> ซิงค์ยอดจากแอปเปลี่ยนมิเตอร์</button>
+      </div>
+      <div id="syncStatusBannerCompleted" class="alert alert-success py-2 px-3 small fw-bold" style="display:none;"></div>
+      <div class="row mb-3"><div class="col-md-4 mb-2"><select id="monthSelector" class="form-select border-info fw-bold" onchange="renderCompletedTable()"></select></div><div class="col-md-8 mb-2"><input type="text" id="searchCompleted" class="form-control border-info" placeholder="🔍 ค้นหาในตาราง..." onkeyup="filterTable('tableCompleted', this.value)"></div></div><div class="loader" id="completedLoader"><div class="spinner-border text-info"></div></div><div id="completedResult"></div>
+    </div></div>
+
+    <div class="tab-pane fade" id="pending"><div class="card p-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h4 class="text-warning m-0 fw-bold" style="color: #F9A825 !important;"><i class="bi bi-hourglass-split"></i> งานคงเหลือ</h4>
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="syncCrossAppNow(this)"><i class="bi bi-arrow-repeat"></i> ซิงค์ตัดยอดจากแอปเปลี่ยนมิเตอร์</button>
+      </div>
+      <div id="syncStatusBannerPending" class="alert alert-success py-2 px-3 small fw-bold" style="display:none;"></div>
+      <input type="text" id="searchPending" class="form-control mb-3 border-warning" placeholder="🔍 ค้นหา PEA, ชื่อ..." onkeyup="filterTable('tablePending', this.value)"><div class="loader" id="pendingLoader"><div class="spinner-border text-warning"></div></div><div id="pendingResult"></div>
+    </div></div>
 
     <!-- แท็บแจ้งไฟแพง -->
     <div class="tab-pane fade" id="elecTab">
@@ -323,6 +337,40 @@
   let isJarvisAdminEnabled = false;
 
   window.onerror = function(msg, url, line) { console.error(msg); };
+
+  // =========================================================
+  // 🔄 ซิงค์ตัดยอดสต็อกมิเตอร์ข้ามแอปทันที
+  // =========================================================
+  function syncCrossAppNow(btnEl) {
+    const ogHtml = btnEl ? btnEl.innerHTML : "";
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<span class="spinner-border spinner-border-sm"></span> กำลังซิงค์...';
+    }
+    callAPI("syncStockFromReplaceApp", {}, function(res) {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = ogHtml;
+      }
+      const msg = (res && res.message) ? res.message : "ซิงค์ข้อมูลเรียบร้อย";
+      ["syncStatusBannerCompleted", "syncStatusBannerPending"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.innerText = "🔄 " + msg;
+          el.style.display = "block";
+          setTimeout(() => { el.style.display = "none"; }, 8000);
+        }
+      });
+      loadJobStatus();
+      loadDashboardSequential();
+    }, function(err) {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = ogHtml;
+      }
+      alert("ซิงค์ข้อมูลล้มเหลว: " + err.message);
+    });
+  }
 
   // =========================================================
   // 🔐 ระบบ Admin Gate (เปิด/ปิด J.A.R.V.I.S Smart Voice)
@@ -502,7 +550,7 @@
   }
 
   function loadJobStatusForChartSequential() {
-      document.getElementById("loadingText").innerText = "เตรียมข้อมูลกราฟ (3/4)...";
+      document.getElementById("loadingText").innerText = "เตรียมข้อมูลกราฟและซิงค์ข้ามแอป (3/4)...";
       callAPI("getJobStatusMeters", {}, function(r) {
           if(r.success) {
             completedMetersHeaders = r.compHeaders;
@@ -596,21 +644,9 @@
     myChart = new Chart(ctx, { type: 'doughnut', data: { labels: ['ส่งงานแล้ว', 'งานคงเหลือ'], datasets: [{ data: [comp, pend], backgroundColor: ['#6A4C9C', '#F9A825'], borderWidth: 0 }] }, options: { responsive: true, plugins: { legend: { position: 'bottom' } } } });
   }
 
-  function normalizeSearchDigits(str) {
-    return (str || "").toString().toLowerCase().replace(/[\s\-_]/g, "");
-  }
-
   function filterTable(tId, kw) {
-    const filter = kw.toLowerCase().trim();
-    const filterClean = normalizeSearchDigits(kw);
-    const table = document.getElementById(tId); if(!table) return;
-    const rows = table.getElementsByTagName("tr");
-    for (let i = 1; i < rows.length; i++) {
-      const rowTxt = rows[i].innerText.toLowerCase();
-      const rowClean = normalizeSearchDigits(rowTxt);
-      const matched = rowTxt.indexOf(filter) > -1 || (filterClean.length >= 4 && rowClean.indexOf(filterClean) > -1);
-      rows[i].style.display = matched ? "" : "none";
-    }
+    const filter = kw.toLowerCase(); const table = document.getElementById(tId); if(!table) return;
+    const rows = table.getElementsByTagName("tr"); for (let i = 1; i < rows.length; i++) { rows[i].style.display = rows[i].innerText.toLowerCase().indexOf(filter) > -1 ? "" : "none"; }
   }
 
   function extractMonthYear(dStr) {
@@ -622,7 +658,11 @@
 
   function populateMonthSelector() {
       const s = document.getElementById("monthSelector"); s.innerHTML = ""; let mSet = new Set();
-      completedMetersData.forEach(row => { let m = extractMonthYear(row[1] !== "-" && row[1] !== "ดึงจากแอปเปลี่ยนมิเตอร์" ? row[1] : row[0]); if(m !== "Unknown") mSet.add(m); });
+      completedMetersData.forEach(row => {
+        const dateCandidate = (row[1] && row[1] !== "-" && !String(row[1]).includes("ดึงจากแอป")) ? row[1] : row[0];
+        let m = extractMonthYear(dateCandidate);
+        if(m !== "Unknown") mSet.add(m);
+      });
       let mArr = Array.from(mSet).sort((a,b) => b.localeCompare(a)); 
       if(mArr.length === 0) { s.innerHTML = '<option value="">ไม่มีข้อมูลส่งงาน</option>'; return; }
       const mNames = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
@@ -633,7 +673,10 @@
 
   function renderCompletedTable() {
       const sel = document.getElementById("monthSelector").value; 
-      let fData = completedMetersData.filter(row => extractMonthYear((row[1] !== "-" && row[1] !== "ดึงจากแอปเปลี่ยนมิเตอร์") ? row[1] : row[0]) === sel);
+      let fData = completedMetersData.filter(row => {
+        const dateCandidate = (row[1] && row[1] !== "-" && !String(row[1]).includes("ดึงจากแอป")) ? row[1] : row[0];
+        return extractMonthYear(dateCandidate) === sel;
+      });
       if(fData.length === 0) { document.getElementById("completedResult").innerHTML = '<div class="alert alert-info mt-3">ไม่มีข้อมูลส่งงานเดือนนี้</div>'; return; }
       
       let html = '<div class="table-container"><table id="tableCompleted" class="table table-sm table-striped mb-0" style="white-space: nowrap; background: rgba(255,255,255,0.7);"><thead><tr>';
@@ -641,9 +684,11 @@
       html += fData.map(row => '<tr>' + row.map((c, idx) => {
           if (idx === 4) return (typeof c === 'string' && c.startsWith('http')) ? '<td><a href="'+c+'" target="_blank" class="badge bg-primary text-decoration-none"><i class="bi bi-image"></i> รูป</a></td>' : '<td><span class="text-muted small">ไม่มี</span></td>';
           if (idx === 8) {
-              let badgeClass = "bg-secondary"; let cStr = c ? c.toString().trim() : "";
-              if (cStr === "ส่งงานแล้ว (คลัง)") badgeClass = "bg-info text-dark"; else if (cStr === "ส่งงานแล้ว") badgeClass = "bg-warning text-dark"; else if (cStr === "เสร็จสมบูรณ์") badgeClass = "bg-success"; 
-              return '<td><span class="badge ' + badgeClass + ' shadow-sm p-2">' + c + '</span></td>';
+              let badgeClass = "bg-secondary"; let cStr = c ? c.toString().trim() : ""; let label = cStr;
+              if (cStr === "ส่งงานแล้ว (คลัง)") { badgeClass = "bg-info text-dark"; }
+              else if (cStr === "ส่งงานแล้ว") { badgeClass = "bg-success text-white"; label = "ส่งงานแล้ว (แอปเปลี่ยนมิเตอร์)"; }
+              else if (cStr === "เสร็จสมบูรณ์") { badgeClass = "bg-success text-white"; }
+              return '<td><span class="badge ' + badgeClass + ' shadow-sm p-2">' + label + '</span></td>';
           }
           return '<td>'+c+'</td>';
       }).join("") + '</tr>').join("");
@@ -774,26 +819,18 @@
   }
 
   function executeGlobalSearch(kw) {
-     const kwClean = normalizeSearchDigits(kw);
-     if(pendingMetersData.some(r => {
-       const p = (r[1]||"").toString().toLowerCase();
-       const n = (r[2]||"").toString().toLowerCase();
-       return p.includes(kw) || n.includes(kw) || (kwClean.length >= 4 && normalizeSearchDigits(p).includes(kwClean));
-     })) {
+     if(pendingMetersData.some(r => (r[1]||"").toString().toLowerCase().includes(kw) || (r[2]||"").toString().toLowerCase().includes(kw))) {
          new bootstrap.Tab(document.querySelector('[data-bs-target="#pending"]')).show();
          loadJobStatus(() => { document.getElementById("searchPending").value = kw; filterTable('tablePending', kw); });
          return;
      }
-     let fMonthRow = completedMetersData.find(r => {
-       const p = (r[3]||"").toString().toLowerCase();
-       const n = (r[2]||"").toString().toLowerCase();
-       return p.includes(kw) || n.includes(kw) || (kwClean.length >= 4 && normalizeSearchDigits(p).includes(kwClean));
-     });
+     let fMonthRow = completedMetersData.find(r => (r[3]||"").toString().toLowerCase().includes(kw) || (r[2]||"").toString().toLowerCase().includes(kw));
      if(fMonthRow) { 
-         let m = extractMonthYear(fMonthRow[1] !== "-" && fMonthRow[1] !== "ดึงจากแอปเปลี่ยนมิเตอร์" ? fMonthRow[1] : fMonthRow[0]); 
+         const dateCandidate = (fMonthRow[1] && fMonthRow[1] !== "-" && !String(fMonthRow[1]).includes("ดึงจากแอป")) ? fMonthRow[1] : fMonthRow[0];
+         let m = extractMonthYear(dateCandidate); 
          new bootstrap.Tab(document.querySelector('[data-bs-target="#completed"]')).show();
          loadJobStatus(() => {
-           if (m !== "Unknown") document.getElementById("monthSelector").value = m;
+           document.getElementById("monthSelector").value = m;
            renderCompletedTable();
            document.getElementById("searchCompleted").value = kw;
            filterTable('tableCompleted', kw);
@@ -828,13 +865,13 @@
   }
 
   // =========================================================
-  // 🤖 J.A.R.V.I.S Smart Voice Brain v3.0 (เฉพาะทางคลังมิเตอร์ + ค่าไฟแพง)
+  // 🤖 J.A.R.V.I.S Smart Voice Brain v3.0
   // =========================================================
   class JarvisStockVoiceBrain {
     constructor() {
       this.state = {
-        mode: 'IDLE',           // IDLE | AWAITING_ACTION | AWAITING_INTENT
-        pendingAction: null,    // 'OPEN_PENDING' | 'OPEN_COMPLETED' | 'OPEN_BORROW' | 'OPEN_ELEC_PENDING' | 'OPEN_SLA_MODAL' | 'OPEN_UPDATE_PEA'
+        mode: 'IDLE',
+        pendingAction: null,
         targetParam: null
       };
       this.STORAGE_KEY = 'jarvis_pea_stock_memory_v1';
@@ -1186,7 +1223,7 @@
     analyzeCompletedCrossMonth() {
       this.fetchBrainData((data) => {
         const comp = data.completed || [];
-        const syncedFromReplace = comp.filter(r => (r[6] || '').includes('จากแอปเปลี่ยนมิเตอร์')).length;
+        const syncedFromReplace = comp.filter(r => String(r[6] || '').includes('จากแอปเปลี่ยนมิเตอร์')).length;
 
         const now = new Date();
         const curCE = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -1197,7 +1234,8 @@
 
         let thisCount = 0, lastCount = 0;
         comp.forEach(row => {
-          const m = extractMonthYear((row[1] !== '-' && row[1] !== 'ดึงจากแอปเปลี่ยนมิเตอร์') ? row[1] : row[0]);
+          const dateCandidate = (row[1] && row[1] !== '-' && !String(row[1]).includes('ดึงจากแอป')) ? row[1] : row[0];
+          const m = extractMonthYear(dateCandidate);
           if (m === curCE || m === curBE) thisCount++;
           else if (m === prevCE || m === prevBE) lastCount++;
         });
@@ -1229,14 +1267,8 @@
 
     searchInStockSystem(keyword) {
       const kw = keyword.toLowerCase();
-      const kwClean = normalizeSearchDigits(keyword);
       this.fetchBrainData((data) => {
-        const matchPend = data.pending.filter(r =>
-          (r[1] || '').toLowerCase().includes(kw) ||
-          (r[2] || '').toLowerCase().includes(kw) ||
-          (r[7] || '').toLowerCase().includes(kw) ||
-          (kwClean.length >= 4 && normalizeSearchDigits(r[1]).includes(kwClean))
-        );
+        const matchPend = data.pending.filter(r => (r[1] || '').toLowerCase().includes(kw) || (r[2] || '').toLowerCase().includes(kw) || (r[7] || '').toLowerCase().includes(kw));
         if (matchPend.length > 0) {
           new bootstrap.Tab(document.querySelector('[data-bs-target="#pending"]')).show();
           loadJobStatus(() => {
@@ -1256,15 +1288,11 @@
           return;
         }
 
-        const matchComp = data.completed.filter(r =>
-          (r[3] || '').toLowerCase().includes(kw) ||
-          (r[2] || '').toLowerCase().includes(kw) ||
-          (r[7] || '').toLowerCase().includes(kw) ||
-          (kwClean.length >= 4 && normalizeSearchDigits(r[3]).includes(kwClean))
-        );
+        const matchComp = data.completed.filter(r => (r[3] || '').toLowerCase().includes(kw) || (r[2] || '').toLowerCase().includes(kw) || (r[7] || '').toLowerCase().includes(kw));
         if (matchComp.length > 0) {
           const first = matchComp[0];
-          const m = extractMonthYear((first[1] !== '-' && first[1] !== 'ดึงจากแอปเปลี่ยนมิเตอร์') ? first[1] : first[0]);
+          const dateCandidate = (first[1] && first[1] !== '-' && !String(first[1]).includes('ดึงจากแอป')) ? first[1] : first[0];
+          const m = extractMonthYear(dateCandidate);
           new bootstrap.Tab(document.querySelector('[data-bs-target="#completed"]')).show();
           loadJobStatus(() => {
             if (m !== 'Unknown') document.getElementById('monthSelector').value = m;
@@ -1277,11 +1305,7 @@
           return;
         }
 
-        const matchElec = data.elecReports.filter(e =>
-          (e.pea || '').toLowerCase().includes(kw) ||
-          (e.custName || '').toLowerCase().includes(kw) ||
-          (kwClean.length >= 4 && normalizeSearchDigits(e.pea).includes(kwClean))
-        );
+        const matchElec = data.elecReports.filter(e => (e.pea || '').toLowerCase().includes(kw) || (e.custName || '').toLowerCase().includes(kw));
         if (matchElec.length > 0) {
           new bootstrap.Tab(document.querySelector('[data-bs-target="#elecTab"]')).show();
           loadElecData(() => {
